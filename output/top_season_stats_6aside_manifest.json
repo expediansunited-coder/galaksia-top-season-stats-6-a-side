@@ -1,0 +1,229 @@
+[
+  {
+    "group_key": "normal",
+    "group_label": "6-a-side",
+    "stat_title": "Most Matches Played",
+    "source_title": "MATCHES PLAYED",
+    "caption": "⚫⚪🟢 Individual Stats Tops — Most Matches Played\n🏆 6-a-side — Fall 2026\n\n🇸🇰 #1 Erik Čech — 15 MATCHES PLAYED @cech_erik\n🇨🇿 #2 Jan Fišer — 13 MATCHES PLAYED @johnycrisengineer\n🇧🇷 #3 Lucas Araujo — 12 MATCHES PLAYED @lucaszuza_\n🇹🇳 #3 Nidhal Ben Mna — 12 MATCHES PLAYED\n🇺🇦 #3 Yevhenii Myronenko — 12 MATCHES PLAYED @y_myronenko\n\n👏 Congratulations to everyone included in this ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Erik Čech",
+        "value": "15",
+        "flag_emoji": "🇸🇰",
+        "instagram": "cech_erik",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MATCHES_PLAYED_1_Erik_ech.png",
+        "story_path": "output/current_normal_MATCHES_PLAYED_1_Erik_ech_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Jan Fišer",
+        "value": "13",
+        "flag_emoji": "🇨🇿",
+        "instagram": "johnycrisengineer",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MATCHES_PLAYED_2_Jan_Fi_er.png",
+        "story_path": "output/current_normal_MATCHES_PLAYED_2_Jan_Fi_er_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Lucas Araujo",
+        "value": "12",
+        "flag_emoji": "🇧🇷",
+        "instagram": "lucaszuza_",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MATCHES_PLAYED_3_Lucas_Araujo.png",
+        "story_path": "output/current_normal_MATCHES_PLAYED_3_Lucas_Araujo_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Nidhal Ben Mna",
+        "value": "12",
+        "flag_emoji": "🇹🇳",
+        "instagram": "",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MATCHES_PLAYED_3_Nidhal_Ben_Mna.png",
+        "story_path": "output/current_normal_MATCHES_PLAYED_3_Nidhal_Ben_Mna_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Yevhenii Myronenko",
+        "value": "12",
+        "flag_emoji": "🇺🇦",
+        "instagram": "y_myronenko",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MATCHES_PLAYED_3_Yevhenii_Myronenko.png",
+        "story_path": "output/current_normal_MATCHES_PLAYED_3_Yevhenii_Myronenko_story.png"
+      }
+    ]
+  },
+  {
+    "group_key": "vets",
+    "group_label": "VETs",
+    "stat_title": "Most Matches Played",
+    "source_title": "MATCHES PLAYED",
+    "caption": "⚫⚪🟢 Individual Stats Tops — Most Matches Played\n🏆 VETs — Fall 2026\n\n🇦🇷 #1 Alan Lujan — 9 MATCHES PLAYED @alan7lp\n🇦🇱 #1 Detin Jani — 9 MATCHES PLAYED @detin.jani\n🇧🇷 #1 Ricardo Gontijo — 9 MATCHES PLAYED @ricardo.gontijo_84\n🇫🇷 #4 Nicolas Boulesteix — 8 MATCHES PLAYED @bouljghard\n🇨🇿 #4 Robert Simek — 8 MATCHES PLAYED @robert.simek1988\n🇺🇦 #6 Andrii Konontsev — 7 MATCHES PLAYED @andrii_konontsev\n🇺🇦 #6 Mykyta Zinchenko — 7 MATCHES PLAYED @nekit_z_\n🇺🇦 #6 Oleksandr Rodin — 7 MATCHES PLAYED @rodin.as\n🇺🇦 #9 Serhii Korinnyi — 6 MATCHES PLAYED\n\n👏 Congratulations to everyone included in this ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Alan Lujan",
+        "value": "9",
+        "flag_emoji": "🇦🇷",
+        "instagram": "alan7lp",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_1_Alan_Lujan.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_1_Alan_Lujan_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Detin Jani",
+        "value": "9",
+        "flag_emoji": "🇦🇱",
+        "instagram": "detin.jani",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_1_Detin_Jani.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_1_Detin_Jani_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Ricardo Gontijo",
+        "value": "9",
+        "flag_emoji": "🇧🇷",
+        "instagram": "ricardo.gontijo_84",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_1_Ricardo_Gontijo.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_1_Ricardo_Gontijo_story.png"
+      },
+      {
+        "rank": "4",
+        "player": "Nicolas Boulesteix",
+        "value": "8",
+        "flag_emoji": "🇫🇷",
+        "instagram": "bouljghard",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_4_Nicolas_Boulesteix.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_4_Nicolas_Boulesteix_story.png"
+      },
+      {
+        "rank": "4",
+        "player": "Robert Simek",
+        "value": "8",
+        "flag_emoji": "🇨🇿",
+        "instagram": "robert.simek1988",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_4_Robert_Simek.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_4_Robert_Simek_story.png"
+      },
+      {
+        "rank": "6",
+        "player": "Andrii Konontsev",
+        "value": "7",
+        "flag_emoji": "🇺🇦",
+        "instagram": "andrii_konontsev",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_6_Andrii_Konontsev.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_6_Andrii_Konontsev_story.png"
+      },
+      {
+        "rank": "6",
+        "player": "Mykyta Zinchenko",
+        "value": "7",
+        "flag_emoji": "🇺🇦",
+        "instagram": "nekit_z_",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_6_Mykyta_Zinchenko.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_6_Mykyta_Zinchenko_story.png"
+      },
+      {
+        "rank": "6",
+        "player": "Oleksandr Rodin",
+        "value": "7",
+        "flag_emoji": "🇺🇦",
+        "instagram": "rodin.as",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_6_Oleksandr_Rodin.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_6_Oleksandr_Rodin_story.png"
+      },
+      {
+        "rank": "9",
+        "player": "Serhii Korinnyi",
+        "value": "6",
+        "flag_emoji": "🇺🇦",
+        "instagram": "",
+        "group_label": "VETs",
+        "path": "output/current_vets_MATCHES_PLAYED_9_Serhii_Korinnyi.png",
+        "story_path": "output/current_vets_MATCHES_PLAYED_9_Serhii_Korinnyi_story.png"
+      }
+    ]
+  },
+  {
+    "group_key": "all_time",
+    "group_label": "All Time",
+    "stat_title": "Most Matches Played",
+    "source_title": "MATCHES PLAYED",
+    "caption": "⚫⚪🟢 Galaksia All-Time Individual Records — Most Matches Played\n\n🏆 6-a-side — All Time\n\n🇵🇹 #1 Sergio Costa — 83 MATCHES PLAYED @sergituh\n🇬🇷 #2 Kyriakos Topalidis — 61 MATCHES PLAYED @kyr_topas\n🇺🇦 #3 Maksym Cherepanov — 51 MATCHES PLAYED @max.cherry\n\n🏆 VETs — All Time\n\n🇧🇷 #1 Julio Cesar Deco Ramos — 30 MATCHES PLAYED\n🇫🇷 #2 Nicolas Boulesteix — 28 MATCHES PLAYED @bouljghard\n🇦🇷 #3 Alan Lujan — 24 MATCHES PLAYED @alan7lp\n\n👏 Legends of Galaksia.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #AllTimeRecords #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Sergio Costa",
+        "value": "83",
+        "flag_emoji": "🇵🇹",
+        "instagram": "sergituh",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_MATCHES_PLAYED_1_Sergio_Costa.png",
+        "story_path": "output/all_time_normal_MATCHES_PLAYED_1_Sergio_Costa_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Kyriakos Topalidis",
+        "value": "61",
+        "flag_emoji": "🇬🇷",
+        "instagram": "kyr_topas",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_MATCHES_PLAYED_2_Kyriakos_Topalidis.png",
+        "story_path": "output/all_time_normal_MATCHES_PLAYED_2_Kyriakos_Topalidis_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Maksym Cherepanov",
+        "value": "51",
+        "flag_emoji": "🇺🇦",
+        "instagram": "max.cherry",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_MATCHES_PLAYED_3_Maksym_Cherepanov.png",
+        "story_path": "output/all_time_normal_MATCHES_PLAYED_3_Maksym_Cherepanov_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Julio Cesar Deco Ramos",
+        "value": "30",
+        "flag_emoji": "🇧🇷",
+        "instagram": "",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_MATCHES_PLAYED_1_Julio_Cesar_Deco_Ramos.png",
+        "story_path": "output/all_time_vets_MATCHES_PLAYED_1_Julio_Cesar_Deco_Ramos_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Nicolas Boulesteix",
+        "value": "28",
+        "flag_emoji": "🇫🇷",
+        "instagram": "bouljghard",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_MATCHES_PLAYED_2_Nicolas_Boulesteix.png",
+        "story_path": "output/all_time_vets_MATCHES_PLAYED_2_Nicolas_Boulesteix_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Alan Lujan",
+        "value": "24",
+        "flag_emoji": "🇦🇷",
+        "instagram": "alan7lp",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_MATCHES_PLAYED_3_Alan_Lujan.png",
+        "story_path": "output/all_time_vets_MATCHES_PLAYED_3_Alan_Lujan_story.png"
+      }
+    ]
+  }
+]
