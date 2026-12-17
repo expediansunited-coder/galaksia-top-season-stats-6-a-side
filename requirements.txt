@@ -9,3 +9,6 @@ transformers
 pillow-heif
 PyMuPDF
 cairosvg
+einops
+kornia
+timm
