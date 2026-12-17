@@ -2116,7 +2116,7 @@ def generate_due_top_stats():
                 print(f"  saved {out_path}")
 
             except Exception as e:
-                print(f"  ERROR for {player}: {e}")
+                raise RuntimeError(f"Failed generating image for {player}: {e}") from e
 
         if not image_items:
             continue
@@ -2199,7 +2199,7 @@ def generate_due_top_stats():
                 print(f"  saved {out_path}")
 
             except Exception as e:
-                print(f"  ERROR for {player}: {e}")
+                raise RuntimeError(f"Failed generating image for {player}: {e}") from e
 
         if image_items:
             all_time_caption_groups.append((group["group_label"], image_items))
