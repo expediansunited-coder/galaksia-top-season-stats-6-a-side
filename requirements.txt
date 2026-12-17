@@ -1,4 +1,11 @@
 gspread
 google-auth
+google-api-python-client
 Pillow
 requests
+torch
+torchvision
+transformers
+pillow-heif
+PyMuPDF
+cairosvg
