@@ -2,10 +2,7 @@ name: 6-a-side Top Season Stats Poster
 
 on:
   schedule:
-    # Daily 06:00 Prague time in January and December = 05:00 UTC
     - cron: '0 5 * 1,12 *'
-
-    # Daily 06:00 Prague time in June and July = 04:00 UTC
     - cron: '0 4 * 6,7 *'
 
   workflow_dispatch:
@@ -43,11 +40,15 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
+
           git add output/*.png output/top_season_stats_6aside_manifest.json 2>/dev/null || echo "no files to add"
-          git commit -m "Add generated 6-a-side top season stats images" || echo "nothing to commit"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Add generated 6-a-side top season stats images"
+            git push origin HEAD:main
+          fi
 
       - name: Post to Meta
         run: python "top-season-stats-6-a-side.py" --post-only
@@ -56,8 +57,12 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
+
           git rm -f output/*.png output/top_season_stats_6aside_manifest.json 2>/dev/null || echo "nothing to remove"
-          git commit -m "Clean up 6-a-side top season stats images" || echo "nothing to commit"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
+
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Clean up 6-a-side top season stats images"
+            git push origin HEAD:main
+          fi
