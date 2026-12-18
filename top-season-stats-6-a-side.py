@@ -1835,7 +1835,7 @@ def _ig_single_feed_post(ig_id, token, image_url, caption=""):
             "access_token": token,
         },
     )
-    c.raise_for_status()
+    meta_raise(c, "IG story container create")
     creation_id = c.json()["id"]
 
     for _ in range(20):
@@ -1843,7 +1843,7 @@ def _ig_single_feed_post(ig_id, token, image_url, caption=""):
             "%s/%s" % (GRAPH, creation_id),
             params={"fields": "status_code", "access_token": token},
         )
-        st.raise_for_status()
+        meta_raise(st, "IG story status check")
         code = st.json().get("status_code")
 
         if code == "FINISHED":
@@ -1860,7 +1860,7 @@ def _ig_single_feed_post(ig_id, token, image_url, caption=""):
             "access_token": token,
         },
     )
-    p.raise_for_status()
+    meta_raise(p, "IG story publish")
     return p.json()
 
 
@@ -1955,6 +1955,32 @@ def _ig_story_post(ig_id, token, image_url):
     p.raise_for_status()
     return p.json()
 
+def meta_retry(label, func, attempts=3, base_delay=5):
+    last_err = None
+
+    for attempt in range(1, attempts + 1):
+        try:
+            print(f"    [meta] {label}: attempt {attempt}/{attempts}")
+            result = func()
+            print(f"    [meta] {label}: OK")
+            return result
+        except Exception as e:
+            last_err = e
+            print(f"    [meta] {label}: FAILED attempt {attempt}/{attempts}: {e}")
+
+            if attempt < attempts:
+                delay = base_delay * attempt
+                print(f"    [meta] {label}: retrying in {delay}s")
+                time.sleep(delay)
+
+    raise RuntimeError(f"{label} failed after {attempts} attempts: {last_err}")
+
+
+def meta_raise(response, label):
+    if not response.ok:
+        raise RuntimeError(
+            f"{label} failed: HTTP {response.status_code}: {response.text}"
+        )
 
 def post_carousel_to_meta(image_urls, caption=""):
     cfg = load_meta_config()
@@ -1962,14 +1988,30 @@ def post_carousel_to_meta(image_urls, caption=""):
     ig_id = cfg["ig_user_id"]
     user_token = cfg["page_access_token"]
 
-    token = _get_page_token(page_id, user_token)
+    token = meta_retry(
+        "Page token",
+        lambda: _get_page_token(page_id, user_token),
+        attempts=3,
+    )
 
     if len(image_urls) == 1:
-        _ig_single_feed_post(ig_id, user_token, image_urls[0], caption)
+        meta_retry(
+            "IG single feed",
+            lambda: _ig_single_feed_post(ig_id, user_token, image_urls[0], caption),
+            attempts=3,
+        )
     else:
-        _ig_carousel_post(ig_id, user_token, image_urls, caption)
+        meta_retry(
+            "IG carousel",
+            lambda: _ig_carousel_post(ig_id, user_token, image_urls, caption),
+            attempts=3,
+        )
 
-    _fb_carousel_post(page_id, token, image_urls, caption)
+    meta_retry(
+        "FB carousel",
+        lambda: _fb_carousel_post(page_id, token, image_urls, caption),
+        attempts=3,
+    )
 
 
 def post_story_to_meta(story_url):
@@ -1978,12 +2020,27 @@ def post_story_to_meta(story_url):
     ig_id = cfg["ig_user_id"]
     user_token = cfg["page_access_token"]
 
-    token = _get_page_token(page_id, user_token)
+    token = meta_retry(
+        "Page token",
+        lambda: _get_page_token(page_id, user_token),
+        attempts=3,
+    )
 
-    photo = _fb_page_photo(page_id, token, story_url, "", published=False)
-    _fb_story(page_id, token, photo["id"])
+    def fb_story_op():
+        photo = _fb_page_photo(page_id, token, story_url, "", published=False)
+        return _fb_story(page_id, token, photo["id"])
 
-    _ig_story_post(ig_id, user_token, story_url)
+    meta_retry(
+        "FB story",
+        fb_story_op,
+        attempts=3,
+    )
+
+    meta_retry(
+        "IG story",
+        lambda: _ig_story_post(ig_id, user_token, story_url),
+        attempts=3,
+    )
 
 
 # ============================================================
