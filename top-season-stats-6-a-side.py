@@ -765,7 +765,8 @@ def remove_bg_birefnet_from_image(image):
 
 def crop_to_content(img):
     img = img.convert("RGBA")
-    bbox = img.getbbox()
+    alpha = img.split()[3]
+    bbox = alpha.getbbox()
     return img.crop(bbox) if bbox else img
 
 
@@ -837,11 +838,6 @@ def get_player_photo(drive, player_name):
 
     photo = load_raster_photo_from_bytes(raw, filename=choice["name"])
     photo = remove_bg_birefnet_from_image(photo)
-
-    alpha = photo.split()[3]
-    alpha = alpha.filter(ImageFilter.MinFilter(9))
-    photo.putalpha(alpha)
-
     photo = crop_to_content(photo)
 
     w, h = photo.size
