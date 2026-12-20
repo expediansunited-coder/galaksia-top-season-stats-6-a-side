@@ -59,6 +59,11 @@ TOP_VETS_ALL_TIME_TAB = "Top VETs All Time"
 
 PERSONAL_INFO_SS_ID = "1XVwxahQCx6DkVceeQn7nvvukobHgOMmVGlDA7w7MgyM"
 PERSONAL_INFO_TAB = "Personal Info"
+
+TOTS_SS_ID = "1a9kWXt5eE4Liel7dva2_RDZzQBk3im0fJMl1ZYzPc0w"
+TOTS_AB_TAB = "A/B"
+TOTS_CD_TAB = "C/D"
+TOTS_BACKGROUND_FILE_NAME = "6-a-side tots.png"
 INDEX_TAB = "Index"
 
 
@@ -173,6 +178,25 @@ STAT_CONFIGS = [
         "caption_title": "Best Win Percentage",
         "value_suffix": "WIN RATE",
         "ascending": False,
+    },
+]
+
+TOTS_DELAY = max(cfg["delay"] for cfg in STAT_CONFIGS) + 1
+
+TOTS_TEAM_SOURCES = [
+    {
+        "tab": TOTS_AB_TAB,
+        "title": "SEASON REWARDS",
+        "subtitle_prefix": "TEAM OF THE SEASON",
+        "output": "tots_6aside.png",
+        "group_label": "Team of the Season",
+    },
+    {
+        "tab": TOTS_CD_TAB,
+        "title": "SEASON REWARDS",
+        "subtitle_prefix": "TEAM OF THE SEASON C/D",
+        "output": "tots_6aside_cd.png",
+        "group_label": "Team of the Season C/D",
     },
 ]
 
@@ -1097,8 +1121,145 @@ def due_stat_for_today(season_info):
         if today == last_match + timedelta(days=cfg["delay"]):
             return cfg
 
+    if today == last_match + timedelta(days=TOTS_DELAY):
+        return {
+            "kind": "team_of_the_season",
+            "title": "TEAM OF THE SEASON",
+            "source_title": "TEAM OF THE SEASON",
+            "caption_title": "Team of the Season",
+            "delay": TOTS_DELAY,
+        }
+
     return None
 
+# ============================================================
+# TEAM OF THE SEASON DATA
+# ============================================================
+
+def tots_period_from_date(dt):
+    if dt.month >= 7:
+        return "Fall", dt.year
+    return "Spring", dt.year
+
+
+def parse_tots_timestamp(value):
+    s = str(value or "").strip()
+    if not s:
+        return None
+
+    formats = [
+        "%m/%d/%Y %H:%M:%S",
+        "%m/%d/%Y %H:%M",
+        "%m/%d/%Y",
+        "%d/%m/%Y %H:%M:%S",
+        "%d/%m/%Y %H:%M",
+        "%d/%m/%Y",
+    ]
+
+    for fmt in formats:
+        try:
+            return datetime.strptime(s, fmt)
+        except ValueError:
+            continue
+
+    return None
+
+
+def normalize_tots_position(value):
+    p = normalize_fuzzy(value)
+
+    if p in ("goalkeeper", "keeper", "gk", "goalie"):
+        return "GK"
+
+    if p in ("defender", "defence", "defense", "def", "back"):
+        return "DEF"
+
+    if p in ("midfielder", "midfield", "mid", "middle"):
+        return "MID"
+
+    if p in ("striker", "forward", "fw", "attacker", "attack"):
+        return "FW"
+
+    return str(value or "").strip().upper()
+
+
+def tots_position_sort_key(pos):
+    return {
+        "FW": 1,
+        "MID": 2,
+        "DEF": 3,
+        "GK": 4,
+    }.get(pos, 99)
+
+
+def load_tots_rows_from_tab(client, tab_name, season_info):
+    ss = with_retry(client.open_by_key, TOTS_SS_ID)
+    ws = with_retry(ss.worksheet, tab_name)
+    values = with_retry(ws.get_all_values)
+
+    if len(values) < 2:
+        raise RuntimeError(f'Team of Season tab "{tab_name}" has no data rows.')
+
+    target_period = (season_info["season"], season_info["year"])
+    matching_rows = []
+
+    for row in values[1:]:
+        if not row:
+            continue
+
+        ts = parse_tots_timestamp(row[0] if len(row) > 0 else "")
+
+        if not ts:
+            continue
+
+        row_period = tots_period_from_date(ts)
+
+        if row_period == target_period:
+            matching_rows.append((ts, row))
+
+    if not matching_rows:
+        raise RuntimeError(
+            f'No Team of Season row in tab "{tab_name}" matching period '
+            f'{season_info["label"]}.'
+        )
+
+    matching_rows.sort(key=lambda x: x[0], reverse=True)
+    selected_ts, selected_row = matching_rows[0]
+
+    by_position = {}
+
+    # Timestamp | Player 1 | Position | Player 2 | Position | ...
+    for c in range(1, len(selected_row), 2):
+        player = str(selected_row[c] if c < len(selected_row) else "").strip()
+        position = str(selected_row[c + 1] if c + 1 < len(selected_row) else "").strip()
+
+        if not player or not position:
+            continue
+
+        pos_key = normalize_tots_position(position)
+
+        if pos_key not in by_position:
+            by_position[pos_key] = []
+
+        by_position[pos_key].append(player)
+
+    rows = []
+
+    for pos_key in sorted(by_position.keys(), key=tots_position_sort_key):
+        rows.append({
+            "position": pos_key,
+            "players": by_position[pos_key],
+        })
+
+    if not rows:
+        raise RuntimeError(f'No player/position pairs found in selected row of tab "{tab_name}".')
+
+    print(
+        f'Loaded Team of Season tab "{tab_name}" for '
+        f'{season_info["label"]} from timestamp {selected_ts}.'
+    )
+
+    return rows
 
 # ============================================================
 # IMAGE GENERATION
@@ -1186,6 +1347,30 @@ def draw_center_in_box(draw, text, box, font, fill=WHITE, stroke_width=0, stroke
 
     x = x1 + ((x2 - x1) - tw) / 2 - bbox[0]
     y = y1 + ((y2 - y1) - th) / 2 - bbox[1]
+
+    draw.text(
+        (x, y),
+        text,
+        font=font,
+        fill=fill,
+        stroke_width=stroke_width,
+        stroke_fill=stroke_fill,
+    )
+
+def draw_center_fixed_y(draw, text, center_x, center_y, font, fill=WHITE, stroke_width=0, stroke_fill=BLACK):
+    text = str(text)
+
+    bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke_width)
+    tw = bbox[2] - bbox[0]
+
+    try:
+        ascent, descent = font.getmetrics()
+        font_h = ascent + descent
+    except Exception:
+        font_h = bbox[3] - bbox[1]
+
+    x = center_x - tw / 2 - bbox[0]
+    y = center_y - font_h / 2
 
     draw.text(
         (x, y),
@@ -1670,6 +1855,438 @@ def make_story_version(feed_img_path):
 
     return out
 
+# ============================================================
+# TEAM OF THE SEASON IMAGE GENERATION
+# ============================================================
+
+def tots_fade_bottom(img, fade_frac=0.18):
+    img = img.convert("RGBA")
+    w, h = img.size
+    fade_h = int(h * fade_frac)
+
+    if fade_h <= 0:
+        return img
+
+    start_y = h - fade_h
+
+    original_alpha = img.split()[3]
+    alpha = original_alpha.copy()
+
+    apx = alpha.load()
+    oapx = original_alpha.load()
+
+    shade = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    spx = shade.load()
+
+    for y in range(start_y, h):
+        t = (y - start_y) / max(1, fade_h - 1)
+
+        alpha_factor = 1 - (0.25 * t)
+        shade_strength = int(22 * t)
+
+        for x in range(w):
+            base_alpha = oapx[x, y]
+
+            if base_alpha <= 0:
+                continue
+
+            apx[x, y] = int(base_alpha * alpha_factor)
+            spx[x, y] = (0, 0, 0, int(shade_strength * (base_alpha / 255)))
+
+    img.putalpha(alpha)
+
+    return Image.alpha_composite(img, shade)
+
+
+def tots_add_shadow(img, offset_x=7, offset_y=7, blur_radius=10, opacity=115):
+    img = img.convert("RGBA")
+    alpha = img.split()[3]
+
+    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    shadow_alpha = alpha.filter(ImageFilter.GaussianBlur(blur_radius))
+    shadow_alpha = shadow_alpha.point(lambda p: int(p * (opacity / 255)))
+    shadow.putalpha(shadow_alpha)
+
+    pad = blur_radius * 2 + max(abs(offset_x), abs(offset_y))
+    out = Image.new("RGBA", (img.width + pad * 2, img.height + pad * 2), (0, 0, 0, 0))
+
+    sx = pad + offset_x
+    sy = pad + offset_y
+    ix = pad
+    iy = pad
+
+    out.alpha_composite(shadow, (sx, sy))
+    out.alpha_composite(img, (ix, iy))
+
+    return crop_to_content(out)
+
+
+def get_tots_player_photo(drive, player_name):
+    player_folders = list_children(drive, PLAYER_PHOTOS_ROOT_FOLDER_ID, only_folders=True)
+    folder_id = find_player_folder_id(player_folders, player_name)
+
+    if not folder_id:
+        raise RuntimeError(f"No photo folder found for player: {player_name}")
+
+    files = list_folder_files(drive, folder_id)
+
+    preferred = []
+
+    for stem in ("bday", "front"):
+        matches = [
+            f for f in files
+            if _norm(strip_extension(f["name"])) == _norm(stem)
+        ]
+        if matches:
+            preferred.extend(matches)
+            break
+
+    if not preferred:
+        raise RuntimeError(f"No bday/front photo found for player: {player_name}")
+
+    choice = preferred[0]
+    raw = download_file_bytes(drive, choice["id"])
+
+    photo = load_raster_photo_from_bytes(raw, filename=choice["name"])
+    photo = remove_bg_birefnet_from_image(photo)
+    photo = crop_to_content(photo)
+
+    w, h = photo.size
+
+    # Keep only the upper 3/12 after background removal.
+    photo = photo.crop((0, 0, w, int(h * 3 / 12)))
+    photo = crop_to_content(photo)
+
+    photo = tots_fade_bottom(photo, fade_frac=0.18)
+
+    photo = tots_add_shadow(
+        photo,
+        offset_x=7,
+        offset_y=7,
+        blur_radius=10,
+        opacity=115,
+    )
+
+    return photo
+
+
+def tots_is_gk_row(row):
+    pos = str(row.get("position", "")).strip().lower()
+    return pos in ("gk", "goalkeeper", "keeper")
+
+
+def tots_distribute_x_positions(w, count):
+    if count <= 1:
+        return [w * 0.50]
+
+    if count == 2:
+        return [w * 0.315, w * 0.685]
+
+    if count == 3:
+        return [w * 0.245, w * 0.500, w * 0.755]
+
+    left = w * 0.155
+    right = w * 0.845
+    step = (right - left) / (count - 1)
+
+    return [left + i * step for i in range(count)]
+
+
+def tots_calculate_row_tops(h, rows):
+    has_gk = bool(rows) and tots_is_gk_row(rows[-1])
+
+    if has_gk:
+        outfield = rows[:-1]
+        n = len(outfield)
+
+        if n == 0:
+            return [h * 0.655]
+
+        if n == 1:
+            tops = [
+                h * 0.335,
+            ]
+        elif n == 2:
+            tops = [
+                h * 0.175,
+                h * 0.385,
+            ]
+        elif n == 3:
+            tops = [
+                h * 0.215,
+                h * 0.395,
+                h * 0.535,
+            ]
+        elif n == 4:
+            tops = [
+                h * 0.140,
+                h * 0.300,
+                h * 0.435,
+                h * 0.535,
+            ]
+        else:
+            start = h * 0.130
+            end = h * 0.535
+            step = (end - start) / (n - 1)
+            tops = [start + i * step for i in range(n)]
+
+        tops.append(h * 0.680)
+        return tops
+
+    if len(rows) == 1:
+        return [h * 0.340]
+
+    start = h * 0.150
+    end = h * 0.620
+    step = (end - start) / (len(rows) - 1)
+
+    return [start + i * step for i in range(len(rows))]
+
+
+def tots_resize_to_height(img, target_h):
+    scale = target_h / img.height
+
+    return img.resize(
+        (
+            max(1, int(img.width * scale)),
+            max(1, int(img.height * scale)),
+        ),
+        Image.LANCZOS
+    )
+
+
+def tots_paste_flag(canvas, flag_img, center_x, y_top, max_w, max_h):
+    flag = flag_img.copy().convert("RGBA")
+    scale = min(max_w / flag.width, max_h / flag.height)
+
+    flag = flag.resize(
+        (
+            max(1, int(flag.width * scale)),
+            max(1, int(flag.height * scale)),
+        ),
+        Image.LANCZOS
+    )
+
+    x = int(center_x - flag.width / 2)
+    y = int(y_top)
+
+    canvas.alpha_composite(flag, (x, y))
+
+
+def draw_tots_player_unit(canvas, draw, client, drive, player_name, center_x, photo_top_y, is_gk=False):
+    W, H = canvas.size
+
+    photo = get_tots_player_photo(drive, player_name)
+
+    if is_gk:
+        old_target_h = int(H * 0.115)
+        target_h = int(H * 0.128)
+    else:
+        old_target_h = int(H * 0.105)
+        target_h = int(H * 0.118)
+
+    photo = tots_resize_to_height(photo, target_h)
+
+    px = int(center_x - photo.width / 2)
+
+    old_bottom_y = int(photo_top_y + old_target_h)
+    py = int(old_bottom_y - photo.height)
+
+    canvas.alpha_composite(photo, (px, py))
+
+    name_text = player_name.upper()
+
+    name_w = int(W * 0.255)
+    name_h = int(H * 0.036)
+
+    name_top = old_bottom_y + int(H * 0.006)
+
+    name_box = (
+        int(center_x - name_w / 2),
+        int(name_top),
+        int(center_x + name_w / 2),
+        int(name_top + name_h),
+    )
+
+    flag_img = get_player_flag_image(client, drive, player_name)
+
+    tots_paste_flag(
+        canvas,
+        flag_img,
+        center_x=center_x,
+        y_top=name_box[1] - int(H * 0.016),
+        max_w=int(W * 0.070),
+        max_h=int(H * 0.028),
+    )
+
+    name_font = fit_font_box(
+        draw,
+        name_text,
+        name_w,
+        name_h,
+        start_size=int(H * 0.026),
+        min_size=9,
+        stroke_width=2,
+    )
+
+    draw_center_in_box(
+        draw,
+        name_text,
+        name_box,
+        name_font,
+        fill=WHITE,
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+
+def build_tots_image(client, drive, background, team_cfg, out_path):
+    canvas = background.copy().convert("RGBA")
+    W, H = canvas.size
+
+    draw = ImageDraw.Draw(canvas)
+
+    title = str(team_cfg.get("title", "")).strip().upper()
+    subtitle = str(team_cfg.get("subtitle", "")).strip().upper()
+
+    if title:
+        title_font = fit_font_width(
+            draw,
+            title,
+            int(W * 0.890),
+            start_size=int(H * 0.085),
+            min_size=30,
+            stroke_width=3,
+        )
+
+        draw_center_fixed_y(
+            draw,
+            title,
+            center_x=W * 0.500,
+            center_y=H * 0.082,
+            font=title_font,
+            fill=WHITE,
+            stroke_width=3,
+            stroke_fill=BLACK,
+        )
+
+    if subtitle:
+        subtitle_font = fit_font_width(
+            draw,
+            subtitle,
+            int(W * 0.860),
+            start_size=int(H * 0.045),
+            min_size=18,
+            stroke_width=2,
+        )
+
+        draw_center_fixed_y(
+            draw,
+            subtitle,
+            center_x=W * 0.500,
+            center_y=H * 0.145,
+            font=subtitle_font,
+            fill=(220, 220, 220, 255),
+            stroke_width=2,
+            stroke_fill=BLACK,
+        )
+
+    rows = team_cfg["rows"]
+    row_tops = tots_calculate_row_tops(H, rows)
+
+    for row, row_top in zip(rows, row_tops):
+        players = row.get("players", [])
+        x_positions = tots_distribute_x_positions(W, len(players))
+        gk = tots_is_gk_row(row)
+
+        for player_name, x in zip(players, x_positions):
+            print(f"  rendering TOTS {player_name}")
+            draw_tots_player_unit(
+                canvas=canvas,
+                draw=draw,
+                client=client,
+                drive=drive,
+                player_name=player_name,
+                center_x=x,
+                photo_top_y=row_top,
+                is_gk=gk,
+            )
+
+    canvas.convert("RGB").save(out_path, "PNG", quality=95)
+
+
+def generate_tots_manifest(client, drive, season_info):
+    background = load_drive_image(
+        drive,
+        TOP_STATS_ASSETS_FOLDER_ID,
+        TOTS_BACKGROUND_FILE_NAME,
+    )
+
+    items = []
+    caption_groups = []
+
+    for source in TOTS_TEAM_SOURCES:
+        rows = load_tots_rows_from_tab(client, source["tab"], season_info)
+
+        team_cfg = {
+            "title": source["title"],
+            "subtitle": f'{source["subtitle_prefix"]} {season_info["label"].upper()}',
+            "rows": rows,
+        }
+
+        out_path = os.path.join(OUTPUT_DIR, source["output"])
+
+        build_tots_image(
+            client=client,
+            drive=drive,
+            background=background,
+            team_cfg=team_cfg,
+            out_path=out_path,
+        )
+
+        story_path = make_story_version(out_path)
+
+        # Carousel/story slide item.
+        items.append({
+            "rank": "",
+            "player": source["group_label"],
+            "value": "",
+            "flag_emoji": "",
+            "instagram": "",
+            "group_label": source["group_label"],
+            "path": out_path,
+            "story_path": story_path,
+        })
+
+        # Caption player list: names + flags + IGs, no positions.
+        caption_players = []
+
+        for row in rows:
+            for player_name in row.get("players", []):
+                nationality = get_nationality_for_player(client, player_name)
+                flag_emoji = get_caption_flag_emoji(client, nationality)
+                instagram = get_instagram_for_player(client, player_name)
+
+                caption_players.append({
+                    "player": player_name,
+                    "flag_emoji": flag_emoji,
+                    "instagram": instagram,
+                })
+
+        caption_groups.append((source["group_label"], caption_players))
+
+        print(f"  saved {out_path}")
+
+    caption = build_tots_caption(season_info, caption_groups)
+
+    return [{
+        "group_key": "team_of_the_season",
+        "group_label": "Team of the Season",
+        "stat_title": "Team of the Season",
+        "source_title": "TEAM OF THE SEASON",
+        "caption": caption,
+        "items": items,
+    }]
 
 # ============================================================
 # CAPTIONS
@@ -1699,6 +2316,41 @@ def build_caption(stat_cfg, season_info, entries, group_label):
         f"⚫⚪🟢 Galaksia Praha 23\n\n"
         f"#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball "
         f"#IndividualStats #TeamStats #WinAsOneTeam"
+    )
+
+    return caption
+
+def build_tots_caption(season_info, caption_groups):
+    blocks = []
+
+    for group_label, players in caption_groups:
+        lines = []
+
+        for p in players:
+            flag = p.get("flag_emoji", "").strip()
+            flag_prefix = f"{flag} " if flag else ""
+
+            instagram = normalize_instagram_handle(p.get("instagram", ""))
+            tag_suffix = f" @{instagram}" if instagram else ""
+
+            lines.append(f"{flag_prefix}{p['player']}{tag_suffix}")
+
+        blocks.append(
+            f"🏆 {group_label}\n" +
+            "\n".join(lines)
+        )
+
+    players_block = "\n\n".join(blocks)
+
+    caption = (
+        f"⚫⚪🟢 Galaksia Praha 23 — Season Rewards\n"
+        f"🏆 6-a-side Team of the Season — {season_info['label']}\n\n"
+        f"{players_block}\n\n"
+        f"Congratulations to everyone selected.\n\n"
+        f"Win as One Team\n"
+        f"⚫⚪🟢 Galaksia Praha 23\n\n"
+        f"#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball "
+        f"#TeamOfTheSeason #SeasonRewards #WinAsOneTeam"
     )
 
     return caption
@@ -2073,6 +2725,17 @@ def generate_due_top_stats():
         print("No stat due today.")
         with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
             json.dump([], f)
+        return
+
+    if stat_cfg.get("kind") == "team_of_the_season":
+        print(f"Due today: Team of the Season / {season_info['label']}")
+
+        manifest = generate_tots_manifest(client, drive, season_info)
+
+        with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+        print(f"Generation complete. Groups ready: {len(manifest)}")
         return
 
     print(f"Due stat today: {stat_cfg['caption_title']} / {season_info['label']} + All Time")
