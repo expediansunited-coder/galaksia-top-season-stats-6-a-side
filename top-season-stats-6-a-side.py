@@ -63,6 +63,7 @@ PERSONAL_INFO_TAB = "Personal Info"
 TOTS_SS_ID = "1a9kWXt5eE4Liel7dva2_RDZzQBk3im0fJMl1ZYzPc0w"
 TOTS_AB_TAB = "A/B"
 TOTS_CD_TAB = "C/D"
+TOTS_AWARDS_TAB = "Season Awards"
 TOTS_BACKGROUND_FILE_NAME = "6-a-side tots.png"
 INDEX_TAB = "Index"
 
@@ -106,11 +107,13 @@ APP_TEST_STAT = "ASSISTS"   # Change this to test another stat
 APP_TEST_MAX_PLAYERS_PER_GROUP = 3 # Set to None to generate all
 
 # Posting schedule: days after last League match of the season
+FIRST_STAT_DELAY = 7
+
 STAT_CONFIGS = [
     {
         "title": "MATCHES PLAYED",
         "source_title": "MATCHES PLAYED",
-        "delay": 7,
+        "delay": FIRST_STAT_DELAY,
         "caption_title": "Most Matches Played",
         "value_suffix": "MATCHES PLAYED",
         "ascending": False,
@@ -118,7 +121,7 @@ STAT_CONFIGS = [
     {
         "title": "GOALS",
         "source_title": "GOALS",
-        "delay": 8,
+        "delay": FIRST_STAT_DELAY + 1,
         "caption_title": "Most Goals",
         "value_suffix": "GOALS",
         "ascending": False,
@@ -126,7 +129,7 @@ STAT_CONFIGS = [
     {
         "title": "ASSISTS",
         "source_title": "ASSISTS",
-        "delay": 9,
+        "delay": FIRST_STAT_DELAY + 2,
         "caption_title": "Most Assists",
         "value_suffix": "ASSISTS",
         "ascending": False,
@@ -134,7 +137,7 @@ STAT_CONFIGS = [
     {
         "title": "GOAL CONTRIBUTIONS",
         "source_title": "GOAL CONTRIBUTIONS",
-        "delay": 10,
+        "delay": FIRST_STAT_DELAY + 3,
         "caption_title": "Most Goal Contributions",
         "value_suffix": "GOAL CONTRIBUTIONS",
         "ascending": False,
@@ -142,7 +145,7 @@ STAT_CONFIGS = [
     {
         "title": "GOALS ALLOWED / MATCH",
         "source_title": "GOALS ALLOWED PER MATCH",
-        "delay": 11,
+        "delay": FIRST_STAT_DELAY + 4,
         "caption_title": "Least Goals Allowed per Match",
         "value_suffix": "GOALS ALLOWED / MATCH",
         "ascending": True,
@@ -150,7 +153,7 @@ STAT_CONFIGS = [
     {
         "title": "CLEAN SHEETS",
         "source_title": "CLEAN SHEETS",
-        "delay": 12,
+        "delay": FIRST_STAT_DELAY + 5,
         "caption_title": "Most Clean Sheets",
         "value_suffix": "CLEAN SHEETS",
         "ascending": False,
@@ -158,7 +161,7 @@ STAT_CONFIGS = [
     {
         "title": "MOTM",
         "source_title": "MOTM",
-        "delay": 13,
+        "delay": FIRST_STAT_DELAY + 6,
         "caption_title": "Most Man of the Match Awards",
         "value_suffix": "MOTM AWARDS",
         "ascending": False,
@@ -166,7 +169,7 @@ STAT_CONFIGS = [
     {
         "title": "WINS",
         "source_title": "WINS",
-        "delay": 14,
+        "delay": FIRST_STAT_DELAY + 7,
         "caption_title": "Most Wins",
         "value_suffix": "WINS",
         "ascending": False,
@@ -174,14 +177,14 @@ STAT_CONFIGS = [
     {
         "title": "WIN %",
         "source_title": "WIN %",
-        "delay": 15,
+        "delay": FIRST_STAT_DELAY + 8,
         "caption_title": "Best Win Percentage",
         "value_suffix": "WIN RATE",
         "ascending": False,
     },
 ]
 
-TOTS_DELAY = max(cfg["delay"] for cfg in STAT_CONFIGS) + 1
+TOTS_DELAY = FIRST_STAT_DELAY + 9
 
 TOTS_TEAM_SOURCES = [
     {
@@ -916,6 +919,18 @@ def fit_font(draw, text, max_w, start_size, min_size=16, stroke_width=0):
 
     return load_font(min_size)
 
+def fit_font_width(draw, text, max_w, start_size, min_size=16, stroke_width=0):
+    text = str(text)
+
+    for size in range(start_size, min_size - 1, -2):
+        font = load_font(size)
+        bbox = draw.textbbox((0, 0), text, font=font, stroke_width=stroke_width)
+        tw = bbox[2] - bbox[0]
+
+        if tw <= max_w:
+            return font
+
+    return load_font(min_size)
 
 def draw_center(draw, text, xy, font, fill=WHITE, stroke_width=0, stroke_fill=BLACK):
     x, y = xy
@@ -1260,6 +1275,70 @@ def load_tots_rows_from_tab(client, tab_name, season_info):
     )
 
     return rows
+
+def load_tots_awards_from_tab(client, season_info):
+    ss = with_retry(client.open_by_key, TOTS_SS_ID)
+    ws = with_retry(ss.worksheet, TOTS_AWARDS_TAB)
+    values = with_retry(ws.get_all_values)
+
+    if len(values) < 2:
+        raise RuntimeError(f'Team of Season awards tab "{TOTS_AWARDS_TAB}" has no data rows.')
+
+    headers = values[0]
+    target_period = (season_info["season"], season_info["year"])
+
+    matching_rows = []
+
+    for row in values[1:]:
+        if not row:
+            continue
+
+        ts = parse_tots_timestamp(row[0] if len(row) > 0 else "")
+
+        if not ts:
+            continue
+
+        row_period = tots_period_from_date(ts)
+
+        if row_period == target_period:
+            matching_rows.append((ts, row))
+
+    if not matching_rows:
+        raise RuntimeError(
+            f'No Season Awards row in tab "{TOTS_AWARDS_TAB}" matching period '
+            f'{season_info["label"]}.'
+        )
+
+    matching_rows.sort(key=lambda x: x[0], reverse=True)
+    selected_ts, selected_row = matching_rows[0]
+
+    awards = []
+
+    for c in range(1, len(headers)):
+        award_title = str(headers[c] or "").strip()
+        player_name = str(selected_row[c] if c < len(selected_row) else "").strip()
+
+        if not award_title or not player_name:
+            continue
+
+        awards.append({
+            "award": award_title,
+            "player": player_name,
+        })
+
+    if not awards:
+        raise RuntimeError(f'No awards found in selected row of tab "{TOTS_AWARDS_TAB}".')
+
+    print(
+        f'Loaded Season Awards for {season_info["label"]} '
+        f'from timestamp {selected_ts}.'
+    )
+
+    return awards
+
+
+def safe_award_filename(value):
+    return re.sub(r"[^A-Za-z0-9]+", "_", str(value or "").strip()).strip("_")
 
 # ============================================================
 # IMAGE GENERATION
@@ -2214,16 +2293,194 @@ def build_tots_image(client, drive, background, team_cfg, out_path):
 
     canvas.convert("RGB").save(out_path, "PNG", quality=95)
 
+def build_award_image(background, frame, player_photo, player_name, award_title, season_info, out_path, flag_img=None):
+    bg = background.copy().convert("RGBA")
+    frame = frame.copy().convert("RGBA")
+
+    if frame.size != bg.size:
+        frame = frame.resize(bg.size, Image.LANCZOS)
+
+    canvas = bg.copy()
+    W, H = canvas.size
+    draw = ImageDraw.Draw(canvas)
+
+    title_box = (
+        int(W * 0.055),
+        int(H * 0.045),
+        int(W * 0.945),
+        int(H * 0.120),
+    )
+
+    subtitle_box = (
+        int(W * 0.120),
+        int(H * 0.125),
+        int(W * 0.880),
+        int(H * 0.175),
+    )
+
+    flag_box = (
+        int(W * 0.145),
+        int(H * 0.390),
+        int(W * 0.275),
+        int(H * 0.450),
+    )
+
+    name_box = (
+        int(W * 0.465),
+        int(H * 0.775),
+        int(W * 0.965),
+        int(H * 0.845),
+    )
+
+    award_box = (
+        int(W * 0.465),
+        int(H * 0.850),
+        int(W * 0.965),
+        int(H * 0.975),
+    )
+
+    title_text = "SEASON AWARDS"
+    subtitle_text = f"{season_info['label'].upper()} SEASON"
+
+    title_font = fit_font_box(
+        draw,
+        title_text,
+        title_box[2] - title_box[0],
+        title_box[3] - title_box[1],
+        int(H * 0.085),
+        min_size=30,
+        stroke_width=3,
+    )
+
+    subtitle_font = fit_font_box(
+        draw,
+        subtitle_text,
+        subtitle_box[2] - subtitle_box[0],
+        subtitle_box[3] - subtitle_box[1],
+        int(H * 0.045),
+        min_size=18,
+        stroke_width=2,
+    )
+
+    draw_center_in_box(
+        draw,
+        title_text,
+        title_box,
+        title_font,
+        fill=WHITE,
+        stroke_width=3,
+        stroke_fill=BLACK,
+    )
+
+    draw_center_in_box(
+        draw,
+        subtitle_text,
+        subtitle_box,
+        subtitle_font,
+        fill=(220, 220, 220, 255),
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+    paste_player_photo(canvas, player_photo)
+
+    canvas.alpha_composite(frame, (0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    if flag_img:
+        flag = flag_img.copy().convert("RGBA")
+
+        box_w = flag_box[2] - flag_box[0]
+        box_h = flag_box[3] - flag_box[1]
+
+        scale = min(box_w / flag.width, box_h / flag.height) * 0.8
+
+        flag = flag.resize(
+            (
+                max(1, int(flag.width * scale)),
+                max(1, int(flag.height * scale)),
+            ),
+            Image.LANCZOS
+        )
+
+        alpha = flag.split()[3]
+        alpha = alpha.point(lambda p: int(p * 0.9))
+        flag.putalpha(alpha)
+
+        fx = int(flag_box[0] + (box_w - flag.width) / 2)
+        fy = int(flag_box[1] + (box_h - flag.height) / 2)
+
+        canvas.alpha_composite(flag, (fx, fy))
+
+    player_text = str(player_name or "").upper()
+
+    name_font = fit_font_box(
+        draw,
+        player_text,
+        name_box[2] - name_box[0],
+        name_box[3] - name_box[1],
+        int(H * 0.056),
+        min_size=22,
+        stroke_width=3,
+    )
+
+    draw_center_in_box(
+        draw,
+        player_text,
+        name_box,
+        name_font,
+        fill=WHITE,
+        stroke_width=3,
+        stroke_fill=BLACK,
+    )
+
+    award_text = str(award_title or "").upper()
+
+    award_font = fit_font_box(
+        draw,
+        award_text,
+        award_box[2] - award_box[0],
+        award_box[3] - award_box[1],
+        int(H * 0.052),
+        min_size=18,
+        stroke_width=3,
+    )
+
+    draw_center_in_box(
+        draw,
+        award_text,
+        award_box,
+        award_font,
+        fill=WHITE,
+        stroke_width=3,
+        stroke_fill=BLACK,
+    )
+
+    canvas.convert("RGB").save(out_path, "PNG", quality=95)
 
 def generate_tots_manifest(client, drive, season_info):
-    background = load_drive_image(
+    tots_background = load_drive_image(
         drive,
         TOP_STATS_ASSETS_FOLDER_ID,
         TOTS_BACKGROUND_FILE_NAME,
     )
 
-    items = []
-    caption_groups = []
+    award_background = load_drive_image(
+        drive,
+        TOP_STATS_ASSETS_FOLDER_ID,
+        BACKGROUND_FILE_NAME,
+    )
+
+    award_frame = load_drive_image(
+        drive,
+        TOP_STATS_ASSETS_FOLDER_ID,
+        FRAME_FILE_NAME,
+    )
+
+    manifest = []
+
+    tots_items = []
+    tots_caption_groups = []
 
     for source in TOTS_TEAM_SOURCES:
         rows = load_tots_rows_from_tab(client, source["tab"], season_info)
@@ -2239,15 +2496,14 @@ def generate_tots_manifest(client, drive, season_info):
         build_tots_image(
             client=client,
             drive=drive,
-            background=background,
+            background=tots_background,
             team_cfg=team_cfg,
             out_path=out_path,
         )
 
         story_path = make_story_version(out_path)
 
-        # Carousel/story slide item.
-        items.append({
+        tots_items.append({
             "rank": "",
             "player": source["group_label"],
             "value": "",
@@ -2258,7 +2514,6 @@ def generate_tots_manifest(client, drive, season_info):
             "story_path": story_path,
         })
 
-        # Caption player list: names + flags + IGs, no positions.
         caption_players = []
 
         for row in rows:
@@ -2273,20 +2528,128 @@ def generate_tots_manifest(client, drive, season_info):
                     "instagram": instagram,
                 })
 
-        caption_groups.append((source["group_label"], caption_players))
+        tots_caption_groups.append((source["group_label"], caption_players))
 
         print(f"  saved {out_path}")
 
-    caption = build_tots_caption(season_info, caption_groups)
+    tots_caption = build_tots_caption(
+        season_info=season_info,
+        caption_groups=tots_caption_groups,
+        award_items=[],
+    )
 
-    return [{
+    manifest.append({
         "group_key": "team_of_the_season",
         "group_label": "Team of the Season",
         "stat_title": "Team of the Season",
         "source_title": "TEAM OF THE SEASON",
-        "caption": caption,
-        "items": items,
-    }]
+        "caption": tots_caption,
+        "items": tots_items,
+    })
+
+    awards = load_tots_awards_from_tab(client, season_info)
+
+    non_vets_award_items = []
+    non_vets_caption_items = []
+
+    vets_award_items = []
+    vets_caption_items = []
+
+    for idx, award in enumerate(awards, start=1):
+        award_title = award["award"]
+        player_name = award["player"]
+
+        is_vets_award = "vets" in award_title.lower()
+
+        safe_award = safe_award_filename(award_title)
+        safe_player = safe_award_filename(player_name)
+
+        prefix = "season_award_vets" if is_vets_award else "season_award"
+
+        out_path = os.path.join(
+            OUTPUT_DIR,
+            f"{prefix}_{idx}_{safe_award}_{safe_player}.png"
+        )
+
+        photo = get_player_photo(drive, player_name)
+        nationality = get_nationality_for_player(client, player_name)
+        flag_img = get_player_flag_image(client, drive, player_name)
+        flag_emoji = get_caption_flag_emoji(client, nationality)
+        instagram = get_instagram_for_player(client, player_name)
+
+        build_award_image(
+            background=award_background,
+            frame=award_frame,
+            player_photo=photo,
+            player_name=player_name,
+            award_title=award_title,
+            season_info=season_info,
+            out_path=out_path,
+            flag_img=flag_img,
+        )
+
+        story_path = make_story_version(out_path)
+
+        item = {
+            "rank": "",
+            "player": player_name,
+            "value": award_title,
+            "flag_emoji": flag_emoji,
+            "instagram": instagram,
+            "group_label": "VETs Season Awards" if is_vets_award else "Season Awards",
+            "path": out_path,
+            "story_path": story_path,
+        }
+
+        caption_item = {
+            "award": award_title,
+            "player": player_name,
+            "flag_emoji": flag_emoji,
+            "instagram": instagram,
+        }
+
+        if is_vets_award:
+            vets_award_items.append(item)
+            vets_caption_items.append(caption_item)
+        else:
+            non_vets_award_items.append(item)
+            non_vets_caption_items.append(caption_item)
+
+        print(f"  saved {out_path}")
+
+    if non_vets_award_items:
+        awards_caption = build_season_awards_caption(
+            season_info,
+            non_vets_caption_items,
+            title_label="6-a-side Season Awards",
+        )
+
+        manifest.append({
+            "group_key": "season_awards",
+            "group_label": "Season Awards",
+            "stat_title": "Season Awards",
+            "source_title": "SEASON AWARDS",
+            "caption": awards_caption,
+            "items": non_vets_award_items,
+        })
+
+    if vets_award_items:
+        vets_caption = build_season_awards_caption(
+            season_info,
+            vets_caption_items,
+            title_label="VETs Season Awards",
+        )
+
+        manifest.append({
+            "group_key": "vets_season_awards",
+            "group_label": "VETs Season Awards",
+            "stat_title": "VETs Season Awards",
+            "source_title": "VETS SEASON AWARDS",
+            "caption": vets_caption,
+            "items": vets_award_items,
+        })
+
+    return manifest
 
 # ============================================================
 # CAPTIONS
@@ -2320,7 +2683,9 @@ def build_caption(stat_cfg, season_info, entries, group_label):
 
     return caption
 
-def build_tots_caption(season_info, caption_groups):
+def build_tots_caption(season_info, caption_groups, award_items=None):
+    award_items = award_items or []
+
     blocks = []
 
     for group_label, players in caption_groups:
@@ -2340,6 +2705,25 @@ def build_tots_caption(season_info, caption_groups):
             "\n".join(lines)
         )
 
+    if award_items:
+        award_lines = []
+
+        for item in award_items:
+            flag = item.get("flag_emoji", "").strip()
+            flag_prefix = f"{flag} " if flag else ""
+
+            instagram = normalize_instagram_handle(item.get("instagram", ""))
+            tag_suffix = f" @{instagram}" if instagram else ""
+
+            award_lines.append(
+                f"{item['award']} — {flag_prefix}{item['player']}{tag_suffix}"
+            )
+
+        blocks.append(
+            "🏅 Season Awards\n" +
+            "\n".join(award_lines)
+        )
+
     players_block = "\n\n".join(blocks)
 
     caption = (
@@ -2351,6 +2735,35 @@ def build_tots_caption(season_info, caption_groups):
         f"⚫⚪🟢 Galaksia Praha 23\n\n"
         f"#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball "
         f"#TeamOfTheSeason #SeasonAwards #WinAsOneTeam"
+    )
+
+    return caption
+
+def build_season_awards_caption(season_info, award_items, title_label="6-a-side Season Awards"):
+    lines = []
+
+    for item in award_items:
+        flag = item.get("flag_emoji", "").strip()
+        flag_prefix = f"{flag} " if flag else ""
+
+        instagram = normalize_instagram_handle(item.get("instagram", ""))
+        tag_suffix = f" @{instagram}" if instagram else ""
+
+        lines.append(
+            f"{item['award']} — {flag_prefix}{item['player']}{tag_suffix}"
+        )
+
+    awards_block = "\n".join(lines)
+
+    caption = (
+        f"⚫⚪🟢 Galaksia Praha 23 — Season Awards\n"
+        f"🏅 {title_label} — {season_info['label']}\n\n"
+        f"{awards_block}\n\n"
+        f"Congratulations to everyone selected.\n\n"
+        f"Win as One Team\n"
+        f"⚫⚪🟢 Galaksia Praha 23\n\n"
+        f"#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball "
+        f"#SeasonAwards #WinAsOneTeam"
     )
 
     return caption
