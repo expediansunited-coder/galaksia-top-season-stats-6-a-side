@@ -186,14 +186,14 @@ TOTS_DELAY = max(cfg["delay"] for cfg in STAT_CONFIGS) + 1
 TOTS_TEAM_SOURCES = [
     {
         "tab": TOTS_AB_TAB,
-        "title": "SEASON REWARDS",
+        "title": "SEASON AWARDS",
         "subtitle_prefix": "TEAM OF THE SEASON",
         "output": "tots_6aside.png",
         "group_label": "Team of the Season",
     },
     {
         "tab": TOTS_CD_TAB,
-        "title": "SEASON REWARDS",
+        "title": "SEASON AWARDS",
         "subtitle_prefix": "TEAM OF THE SEASON C/D",
         "output": "tots_6aside_cd.png",
         "group_label": "Team of the Season C/D",
@@ -2343,14 +2343,14 @@ def build_tots_caption(season_info, caption_groups):
     players_block = "\n\n".join(blocks)
 
     caption = (
-        f"⚫⚪🟢 Galaksia Praha 23 — Season Rewards\n"
+        f"⚫⚪🟢 Galaksia Praha 23 — Season Awards\n"
         f"🏆 6-a-side Team of the Season — {season_info['label']}\n\n"
         f"{players_block}\n\n"
         f"Congratulations to everyone selected.\n\n"
         f"Win as One Team\n"
         f"⚫⚪🟢 Galaksia Praha 23\n\n"
         f"#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball "
-        f"#TeamOfTheSeason #SeasonRewards #WinAsOneTeam"
+        f"#TeamOfTheSeason #SeasonAwards #WinAsOneTeam"
     )
 
     return caption
