@@ -1,0 +1,110 @@
+[
+  {
+    "group_key": "normal",
+    "group_label": "6-a-side",
+    "stat_title": "Most Clean Sheets",
+    "source_title": "CLEAN SHEETS",
+    "caption": "⚫⚪🟢 Individual Stats Tops — Most Clean Sheets\n🏆 6-a-side — Fall 2026\n\n🇺🇦 #1 Jurij Vovčuk — 3 CLEAN SHEETS @yuriy_vovchuk\n🇩🇴 #2 Kaij Gooren — 2 CLEAN SHEETS\n🇨🇱 #2 Joaquin Cardenas — 2 CLEAN SHEETS @jcaardenas\n\n👏 Congratulations to everyone included in this ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Jurij Vovčuk",
+        "value": "3",
+        "flag_emoji": "🇺🇦",
+        "instagram": "yuriy_vovchuk",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_CLEAN_SHEETS_1_Jurij_Vov_uk.png",
+        "story_path": "output/current_normal_CLEAN_SHEETS_1_Jurij_Vov_uk_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Kaij Gooren",
+        "value": "2",
+        "flag_emoji": "🇩🇴",
+        "instagram": "",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_CLEAN_SHEETS_2_Kaij_Gooren.png",
+        "story_path": "output/current_normal_CLEAN_SHEETS_2_Kaij_Gooren_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Joaquin Cardenas",
+        "value": "2",
+        "flag_emoji": "🇨🇱",
+        "instagram": "jcaardenas",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_CLEAN_SHEETS_2_Joaquin_Cardenas.png",
+        "story_path": "output/current_normal_CLEAN_SHEETS_2_Joaquin_Cardenas_story.png"
+      }
+    ]
+  },
+  {
+    "group_key": "all_time",
+    "group_label": "All Time",
+    "stat_title": "Most Clean Sheets",
+    "source_title": "CLEAN SHEETS",
+    "caption": "⚫⚪🟢 Galaksia All-Time Individual Records — Most Clean Sheets\n\n🏆 6-a-side — All Time\n\n🇺🇦 #1 Jurij Vovčuk — 15 CLEAN SHEETS @yuriy_vovchuk\n🇨🇱 #2 Joaquin Cardenas — 6 CLEAN SHEETS @jcaardenas\n🇲🇪 #3 Mensur Hamzic — 5 CLEAN SHEETS\n\n🏆 VETs — All Time\n\n🇫🇷 #1 Nicolas Boulesteix — 2 CLEAN SHEETS @bouljghard\n🇲🇪 #1 Mensur Hamzic — 2 CLEAN SHEETS\n🇮🇹 #3 Antonio Rocca — 1 CLEAN SHEETS @antoniorocca_\n\n👏 Legends of Galaksia.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #AllTimeRecords #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Jurij Vovčuk",
+        "value": "15",
+        "flag_emoji": "🇺🇦",
+        "instagram": "yuriy_vovchuk",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_CLEAN_SHEETS_1_Jurij_Vov_uk.png",
+        "story_path": "output/all_time_normal_CLEAN_SHEETS_1_Jurij_Vov_uk_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Joaquin Cardenas",
+        "value": "6",
+        "flag_emoji": "🇨🇱",
+        "instagram": "jcaardenas",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_CLEAN_SHEETS_2_Joaquin_Cardenas.png",
+        "story_path": "output/all_time_normal_CLEAN_SHEETS_2_Joaquin_Cardenas_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Mensur Hamzic",
+        "value": "5",
+        "flag_emoji": "🇲🇪",
+        "instagram": "",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_CLEAN_SHEETS_3_Mensur_Hamzic.png",
+        "story_path": "output/all_time_normal_CLEAN_SHEETS_3_Mensur_Hamzic_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Nicolas Boulesteix",
+        "value": "2",
+        "flag_emoji": "🇫🇷",
+        "instagram": "bouljghard",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_CLEAN_SHEETS_1_Nicolas_Boulesteix.png",
+        "story_path": "output/all_time_vets_CLEAN_SHEETS_1_Nicolas_Boulesteix_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Mensur Hamzic",
+        "value": "2",
+        "flag_emoji": "🇲🇪",
+        "instagram": "",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_CLEAN_SHEETS_1_Mensur_Hamzic.png",
+        "story_path": "output/all_time_vets_CLEAN_SHEETS_1_Mensur_Hamzic_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Antonio Rocca",
+        "value": "1",
+        "flag_emoji": "🇮🇹",
+        "instagram": "antoniorocca_",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_CLEAN_SHEETS_3_Antonio_Rocca.png",
+        "story_path": "output/all_time_vets_CLEAN_SHEETS_3_Antonio_Rocca_story.png"
+      }
+    ]
+  }
+]
