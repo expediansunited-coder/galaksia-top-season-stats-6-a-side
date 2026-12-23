@@ -1,0 +1,229 @@
+[
+  {
+    "group_key": "normal",
+    "group_label": "6-a-side",
+    "stat_title": "Most Man of the Match Awards",
+    "source_title": "MOTM",
+    "caption": "⚫⚪🟢 Individual Stats Tops — Most Man of the Match Awards\n🏆 6-a-side — Fall 2026\n\n🇸🇰 #1 Erik Čech — 3 MOTM AWARDS @cech_erik\n🇺🇦 #1 Jurij Vovčuk — 3 MOTM AWARDS @yuriy_vovchuk\n#3 Malik Catovic — 2 MOTM AWARDS @jacinaj59\n🇺🇸 #3 Nicholas Smith — 2 MOTM AWARDS @nicholassmith6244\n🇨🇿 #3 Toan Nguyen Xuan — 2 MOTM AWARDS @marth23\n\n👏 Congratulations to everyone included in this ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Erik Čech",
+        "value": "3",
+        "flag_emoji": "🇸🇰",
+        "instagram": "cech_erik",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MOTM_1_Erik_ech.png",
+        "story_path": "output/current_normal_MOTM_1_Erik_ech_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Jurij Vovčuk",
+        "value": "3",
+        "flag_emoji": "🇺🇦",
+        "instagram": "yuriy_vovchuk",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MOTM_1_Jurij_Vov_uk.png",
+        "story_path": "output/current_normal_MOTM_1_Jurij_Vov_uk_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Malik Catovic",
+        "value": "2",
+        "flag_emoji": "",
+        "instagram": "jacinaj59",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MOTM_3_Malik_Catovic.png",
+        "story_path": "output/current_normal_MOTM_3_Malik_Catovic_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Nicholas Smith",
+        "value": "2",
+        "flag_emoji": "🇺🇸",
+        "instagram": "nicholassmith6244",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MOTM_3_Nicholas_Smith.png",
+        "story_path": "output/current_normal_MOTM_3_Nicholas_Smith_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Toan Nguyen Xuan",
+        "value": "2",
+        "flag_emoji": "🇨🇿",
+        "instagram": "marth23",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_MOTM_3_Toan_Nguyen_Xuan.png",
+        "story_path": "output/current_normal_MOTM_3_Toan_Nguyen_Xuan_story.png"
+      }
+    ]
+  },
+  {
+    "group_key": "vets",
+    "group_label": "VETs",
+    "stat_title": "Most Man of the Match Awards",
+    "source_title": "MOTM",
+    "caption": "⚫⚪🟢 Individual Stats Tops — Most Man of the Match Awards\n🏆 VETs — Fall 2026\n\n🇦🇷 #1 Alan Lujan — 1 MOTM AWARDS @alan7lp\n🇫🇷 #1 Nicolas Boulesteix — 1 MOTM AWARDS @bouljghard\n🇺🇦 #1 Oleksandr Rodin — 1 MOTM AWARDS @rodin.as\n🇺🇦 #1 Serhii Korinnyi — 1 MOTM AWARDS\n🇵🇹 #1 David Oliveira — 1 MOTM AWARDS @david_taro\n🇮🇹 #1 Antonio Rocca — 1 MOTM AWARDS @antoniorocca_\n\n👏 Congratulations to everyone included in this ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Alan Lujan",
+        "value": "1",
+        "flag_emoji": "🇦🇷",
+        "instagram": "alan7lp",
+        "group_label": "VETs",
+        "path": "output/current_vets_MOTM_1_Alan_Lujan.png",
+        "story_path": "output/current_vets_MOTM_1_Alan_Lujan_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Nicolas Boulesteix",
+        "value": "1",
+        "flag_emoji": "🇫🇷",
+        "instagram": "bouljghard",
+        "group_label": "VETs",
+        "path": "output/current_vets_MOTM_1_Nicolas_Boulesteix.png",
+        "story_path": "output/current_vets_MOTM_1_Nicolas_Boulesteix_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Oleksandr Rodin",
+        "value": "1",
+        "flag_emoji": "🇺🇦",
+        "instagram": "rodin.as",
+        "group_label": "VETs",
+        "path": "output/current_vets_MOTM_1_Oleksandr_Rodin.png",
+        "story_path": "output/current_vets_MOTM_1_Oleksandr_Rodin_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Serhii Korinnyi",
+        "value": "1",
+        "flag_emoji": "🇺🇦",
+        "instagram": "",
+        "group_label": "VETs",
+        "path": "output/current_vets_MOTM_1_Serhii_Korinnyi.png",
+        "story_path": "output/current_vets_MOTM_1_Serhii_Korinnyi_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "David Oliveira",
+        "value": "1",
+        "flag_emoji": "🇵🇹",
+        "instagram": "david_taro",
+        "group_label": "VETs",
+        "path": "output/current_vets_MOTM_1_David_Oliveira.png",
+        "story_path": "output/current_vets_MOTM_1_David_Oliveira_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Antonio Rocca",
+        "value": "1",
+        "flag_emoji": "🇮🇹",
+        "instagram": "antoniorocca_",
+        "group_label": "VETs",
+        "path": "output/current_vets_MOTM_1_Antonio_Rocca.png",
+        "story_path": "output/current_vets_MOTM_1_Antonio_Rocca_story.png"
+      }
+    ]
+  },
+  {
+    "group_key": "all_time",
+    "group_label": "All Time",
+    "stat_title": "Most Man of the Match Awards",
+    "source_title": "MOTM",
+    "caption": "⚫⚪🟢 Galaksia All-Time Individual Records — Most Man of the Match Awards\n\n🏆 6-a-side — All Time\n\n🇺🇦 #1 Jurij Vovčuk — 8 MOTM AWARDS @yuriy_vovchuk\n🇺🇦 #2 Oleksandr Rodin — 7 MOTM AWARDS @rodin.as\n🇬🇷 #3 Kyriakos Topalidis — 6 MOTM AWARDS @kyr_topas\n🇸🇰 #3 Erik Čech — 6 MOTM AWARDS @cech_erik\n\n🏆 VETs — All Time\n\n🇺🇦 #1 Oleksandr Rodin — 6 MOTM AWARDS @rodin.as\n🇵🇹 #2 Sergio Costa — 3 MOTM AWARDS @sergituh\n🇫🇷 #3 Nicolas Boulesteix — 2 MOTM AWARDS @bouljghard\n🇧🇷 #3 Ricardo Gontijo — 2 MOTM AWARDS @ricardo.gontijo_84\n🇵🇹 #3 David Oliveira — 2 MOTM AWARDS @david_taro\n\n👏 Legends of Galaksia.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #AllTimeRecords #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Jurij Vovčuk",
+        "value": "8",
+        "flag_emoji": "🇺🇦",
+        "instagram": "yuriy_vovchuk",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_MOTM_1_Jurij_Vov_uk.png",
+        "story_path": "output/all_time_normal_MOTM_1_Jurij_Vov_uk_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Oleksandr Rodin",
+        "value": "7",
+        "flag_emoji": "🇺🇦",
+        "instagram": "rodin.as",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_MOTM_2_Oleksandr_Rodin.png",
+        "story_path": "output/all_time_normal_MOTM_2_Oleksandr_Rodin_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Kyriakos Topalidis",
+        "value": "6",
+        "flag_emoji": "🇬🇷",
+        "instagram": "kyr_topas",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_MOTM_3_Kyriakos_Topalidis.png",
+        "story_path": "output/all_time_normal_MOTM_3_Kyriakos_Topalidis_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Erik Čech",
+        "value": "6",
+        "flag_emoji": "🇸🇰",
+        "instagram": "cech_erik",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_MOTM_3_Erik_ech.png",
+        "story_path": "output/all_time_normal_MOTM_3_Erik_ech_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Oleksandr Rodin",
+        "value": "6",
+        "flag_emoji": "🇺🇦",
+        "instagram": "rodin.as",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_MOTM_1_Oleksandr_Rodin.png",
+        "story_path": "output/all_time_vets_MOTM_1_Oleksandr_Rodin_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Sergio Costa",
+        "value": "3",
+        "flag_emoji": "🇵🇹",
+        "instagram": "sergituh",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_MOTM_2_Sergio_Costa.png",
+        "story_path": "output/all_time_vets_MOTM_2_Sergio_Costa_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Nicolas Boulesteix",
+        "value": "2",
+        "flag_emoji": "🇫🇷",
+        "instagram": "bouljghard",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_MOTM_3_Nicolas_Boulesteix.png",
+        "story_path": "output/all_time_vets_MOTM_3_Nicolas_Boulesteix_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Ricardo Gontijo",
+        "value": "2",
+        "flag_emoji": "🇧🇷",
+        "instagram": "ricardo.gontijo_84",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_MOTM_3_Ricardo_Gontijo.png",
+        "story_path": "output/all_time_vets_MOTM_3_Ricardo_Gontijo_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "David Oliveira",
+        "value": "2",
+        "flag_emoji": "🇵🇹",
+        "instagram": "david_taro",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_MOTM_3_David_Oliveira.png",
+        "story_path": "output/all_time_vets_MOTM_3_David_Oliveira_story.png"
+      }
+    ]
+  }
+]
