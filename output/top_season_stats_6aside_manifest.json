@@ -1,0 +1,219 @@
+[
+  {
+    "group_key": "normal",
+    "group_label": "6-a-side",
+    "stat_title": "Most Wins",
+    "source_title": "WINS",
+    "caption": "⚫⚪🟢 Individual Stats Tops — Most Wins\n🏆 6-a-side — Fall 2026\n\n🇸🇰 #1 Erik Čech — 11 WINS @cech_erik\n🇧🇷 #2 Lucas Araujo — 9 WINS @lucaszuza_\n🇹🇳 #2 Nidhal Ben Mna — 9 WINS @_nidhaal_\n🇺🇦 #2 Jurij Vovčuk — 9 WINS @yuriy_vovchuk\n🇺🇦 #2 Oleksandr Vovchuk — 9 WINS @vovchuk.sasha\n🇺🇦 #6 Oleksandr Rodin — 8 WINS @rodin.as\n🇺🇦 #6 Roman Zaiats — 8 WINS @roman.zaiats\n🇺🇦 #6 Matvii Stonaiev — 8 WINS\n\n👏 Congratulations to everyone included in this ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Erik Čech",
+        "value": "11",
+        "flag_emoji": "🇸🇰",
+        "instagram": "cech_erik",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_WINS_1_Erik_ech.png",
+        "story_path": "output/current_normal_WINS_1_Erik_ech_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Lucas Araujo",
+        "value": "9",
+        "flag_emoji": "🇧🇷",
+        "instagram": "lucaszuza_",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_WINS_2_Lucas_Araujo.png",
+        "story_path": "output/current_normal_WINS_2_Lucas_Araujo_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Nidhal Ben Mna",
+        "value": "9",
+        "flag_emoji": "🇹🇳",
+        "instagram": "_nidhaal_",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_WINS_2_Nidhal_Ben_Mna.png",
+        "story_path": "output/current_normal_WINS_2_Nidhal_Ben_Mna_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Jurij Vovčuk",
+        "value": "9",
+        "flag_emoji": "🇺🇦",
+        "instagram": "yuriy_vovchuk",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_WINS_2_Jurij_Vov_uk.png",
+        "story_path": "output/current_normal_WINS_2_Jurij_Vov_uk_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Oleksandr Vovchuk",
+        "value": "9",
+        "flag_emoji": "🇺🇦",
+        "instagram": "vovchuk.sasha",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_WINS_2_Oleksandr_Vovchuk.png",
+        "story_path": "output/current_normal_WINS_2_Oleksandr_Vovchuk_story.png"
+      },
+      {
+        "rank": "6",
+        "player": "Oleksandr Rodin",
+        "value": "8",
+        "flag_emoji": "🇺🇦",
+        "instagram": "rodin.as",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_WINS_6_Oleksandr_Rodin.png",
+        "story_path": "output/current_normal_WINS_6_Oleksandr_Rodin_story.png"
+      },
+      {
+        "rank": "6",
+        "player": "Roman Zaiats",
+        "value": "8",
+        "flag_emoji": "🇺🇦",
+        "instagram": "roman.zaiats",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_WINS_6_Roman_Zaiats.png",
+        "story_path": "output/current_normal_WINS_6_Roman_Zaiats_story.png"
+      },
+      {
+        "rank": "6",
+        "player": "Matvii Stonaiev",
+        "value": "8",
+        "flag_emoji": "🇺🇦",
+        "instagram": "",
+        "group_label": "6-a-side",
+        "path": "output/current_normal_WINS_6_Matvii_Stonaiev.png",
+        "story_path": "output/current_normal_WINS_6_Matvii_Stonaiev_story.png"
+      }
+    ]
+  },
+  {
+    "group_key": "vets",
+    "group_label": "VETs",
+    "stat_title": "Most Wins",
+    "source_title": "WINS",
+    "caption": "⚫⚪🟢 Individual Stats Tops — Most Wins\n🏆 VETs — Fall 2026\n\n🇦🇷 #1 Alan Lujan — 3 WINS @alan7lp\n🇧🇷 #1 Ricardo Gontijo — 3 WINS @ricardo.gontijo_84\n🇨🇿 #1 Robert Simek — 3 WINS @robert.simek1988\n🇺🇦 #1 Andrii Konontsev — 3 WINS @andrii_konontsev\n🇺🇦 #1 Oleksandr Rodin — 3 WINS @rodin.as\n\n👏 Congratulations to everyone included in this ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Alan Lujan",
+        "value": "3",
+        "flag_emoji": "🇦🇷",
+        "instagram": "alan7lp",
+        "group_label": "VETs",
+        "path": "output/current_vets_WINS_1_Alan_Lujan.png",
+        "story_path": "output/current_vets_WINS_1_Alan_Lujan_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Ricardo Gontijo",
+        "value": "3",
+        "flag_emoji": "🇧🇷",
+        "instagram": "ricardo.gontijo_84",
+        "group_label": "VETs",
+        "path": "output/current_vets_WINS_1_Ricardo_Gontijo.png",
+        "story_path": "output/current_vets_WINS_1_Ricardo_Gontijo_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Robert Simek",
+        "value": "3",
+        "flag_emoji": "🇨🇿",
+        "instagram": "robert.simek1988",
+        "group_label": "VETs",
+        "path": "output/current_vets_WINS_1_Robert_Simek.png",
+        "story_path": "output/current_vets_WINS_1_Robert_Simek_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Andrii Konontsev",
+        "value": "3",
+        "flag_emoji": "🇺🇦",
+        "instagram": "andrii_konontsev",
+        "group_label": "VETs",
+        "path": "output/current_vets_WINS_1_Andrii_Konontsev.png",
+        "story_path": "output/current_vets_WINS_1_Andrii_Konontsev_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Oleksandr Rodin",
+        "value": "3",
+        "flag_emoji": "🇺🇦",
+        "instagram": "rodin.as",
+        "group_label": "VETs",
+        "path": "output/current_vets_WINS_1_Oleksandr_Rodin.png",
+        "story_path": "output/current_vets_WINS_1_Oleksandr_Rodin_story.png"
+      }
+    ]
+  },
+  {
+    "group_key": "all_time",
+    "group_label": "All Time",
+    "stat_title": "Most Wins",
+    "source_title": "WINS",
+    "caption": "⚫⚪🟢 Galaksia All-Time Individual Records — Most Wins\n\n🏆 6-a-side — All Time\n\n🇵🇹 #1 Sergio Costa — 53 WINS @sergituh\n🇬🇷 #2 Kyriakos Topalidis — 39 WINS @kyr_topas\n🇺🇦 #3 Oleksandr Rodin — 33 WINS @rodin.as\n\n🏆 VETs — All Time\n\n🇧🇷 #1 Julio Cesar Deco Ramos — 12 WINS\n🇵🇹 #2 Sergio Costa — 10 WINS @sergituh\n🇺🇦 #2 Oleksandr Rodin — 10 WINS @rodin.as\n\n👏 Legends of Galaksia.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #AllTimeRecords #IndividualStats #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Sergio Costa",
+        "value": "53",
+        "flag_emoji": "🇵🇹",
+        "instagram": "sergituh",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_WINS_1_Sergio_Costa.png",
+        "story_path": "output/all_time_normal_WINS_1_Sergio_Costa_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Kyriakos Topalidis",
+        "value": "39",
+        "flag_emoji": "🇬🇷",
+        "instagram": "kyr_topas",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_WINS_2_Kyriakos_Topalidis.png",
+        "story_path": "output/all_time_normal_WINS_2_Kyriakos_Topalidis_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Oleksandr Rodin",
+        "value": "33",
+        "flag_emoji": "🇺🇦",
+        "instagram": "rodin.as",
+        "group_label": "6-a-side",
+        "path": "output/all_time_normal_WINS_3_Oleksandr_Rodin.png",
+        "story_path": "output/all_time_normal_WINS_3_Oleksandr_Rodin_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Julio Cesar Deco Ramos",
+        "value": "12",
+        "flag_emoji": "🇧🇷",
+        "instagram": "",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_WINS_1_Julio_Cesar_Deco_Ramos.png",
+        "story_path": "output/all_time_vets_WINS_1_Julio_Cesar_Deco_Ramos_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Sergio Costa",
+        "value": "10",
+        "flag_emoji": "🇵🇹",
+        "instagram": "sergituh",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_WINS_2_Sergio_Costa.png",
+        "story_path": "output/all_time_vets_WINS_2_Sergio_Costa_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Oleksandr Rodin",
+        "value": "10",
+        "flag_emoji": "🇺🇦",
+        "instagram": "rodin.as",
+        "group_label": "VETs",
+        "path": "output/all_time_vets_WINS_2_Oleksandr_Rodin.png",
+        "story_path": "output/all_time_vets_WINS_2_Oleksandr_Rodin_story.png"
+      }
+    ]
+  }
+]
