@@ -66,6 +66,8 @@ TOP_CURRENT_TAB = "Top Current Season"
 TOP_VETS_TAB = "Top VETs Current Season"
 TOP_ALL_TIME_TAB = "Top All Time"
 TOP_VETS_ALL_TIME_TAB = "Top VETs All Time"
+TOP_COACHES_CURRENT_TAB = "Top Coaches Current Season"
+TOP_COACHES_ALL_TIME_TAB = "Top Coaches All Time"
 
 PERSONAL_INFO_SS_ID = "1XVwxahQCx6DkVceeQn7nvvukobHgOMmVGlDA7w7MgyM"
 PERSONAL_INFO_TAB = "Personal Info"
@@ -198,8 +200,8 @@ STAT_CONFIGS = [
 ]
 
 TOTS_DELAY = FIRST_STAT_DELAY + 9
-
 TEAM_SUMMARY_DELAY = FIRST_STAT_DELAY + 10
+COACH_STATS_DELAY = FIRST_STAT_DELAY + 11
 
 TOTS_TEAM_SOURCES = [
     {
@@ -248,6 +250,30 @@ RANKING_CONFIGS = [
         "source": "psmf",
         "url": "https://www.psmf.cz/souteze/2026-veteranska-liga-podzim/3-d/",
         "league_label": "3.D",
+    },
+]
+
+COACH_STAT_CONFIGS = [
+    {
+        "title": "MATCHES COACHED",
+        "source_title": "MATCHES COACHED",
+        "caption_title": "Most Matches Coached",
+        "value_suffix": "MATCHES COACHED",
+        "ascending": False,
+    },
+    {
+        "title": "MATCHES WON",
+        "source_title": "MATCHES WON",
+        "caption_title": "Most Matches Won",
+        "value_suffix": "MATCHES WON",
+        "ascending": False,
+    },
+    {
+        "title": "POINTS PER GAME",
+        "source_title": "POINTS PER GAME",
+        "caption_title": "Best Points Per Game",
+        "value_suffix": "POINTS PER GAME",
+        "ascending": False,
     },
 ]
 
@@ -1216,6 +1242,15 @@ def due_stat_for_today(season_info):
             "delay": TEAM_SUMMARY_DELAY,
         }
 
+    if today == last_match + timedelta(days=COACH_STATS_DELAY):
+        return {
+            "kind": "coach_stats",
+            "title": "COACH STATS",
+            "source_title": "COACH STATS",
+            "caption_title": "Coach Stats",
+            "delay": COACH_STATS_DELAY,
+        }
+    
     return None
 
 # ============================================================
@@ -3603,6 +3638,611 @@ def make_rank_image(rank, box_w, box_h):
 
     return img
 
+# ============================================================
+# COACH STATS IMAGE GENERATION
+# ============================================================
+
+def find_coach_folder_id(coach_folders, coach_name):
+    target = _norm(coach_name)
+
+    if not target:
+        return None
+
+    def base_norm(name):
+        return _norm(re.sub(r"\s*\([^)]*\)\s*$", "", name))
+
+    for f in coach_folders:
+        if base_norm(f["name"]) == target:
+            return f["id"]
+
+    for f in coach_folders:
+        if _norm(f["name"]) == target:
+            return f["id"]
+
+    for f in coach_folders:
+        fb = base_norm(f["name"])
+
+        if fb.startswith(target) or target.startswith(fb) or target in fb:
+            return f["id"]
+
+    return None
+
+
+def get_coach_photo(
+    drive,
+    coach_name,
+    preferred_stems=(
+        "coach front",
+        "coach right",
+        "coach left",
+        "coach",
+        "motm",
+        "bday",
+        "front",
+    ),
+):
+    coach_folders = list_children(
+        drive,
+        PLAYER_PHOTOS_ROOT_FOLDER_ID,
+        only_folders=True,
+    )
+
+    folder_id = find_coach_folder_id(coach_folders, coach_name)
+
+    if not folder_id:
+        raise RuntimeError(f"No photo folder found for coach: {coach_name}")
+
+    files = list_folder_files(drive, folder_id)
+
+    preferred = []
+
+    for stem in preferred_stems:
+        matches = [
+            f for f in files
+            if _norm(strip_extension(f["name"])) == _norm(stem)
+        ]
+
+        if matches:
+            preferred.extend(matches)
+            break
+
+    if not preferred:
+        raise RuntimeError(f"No coach/motm/bday/front photo found for coach: {coach_name}")
+
+    choice = preferred[0]
+    raw = download_file_bytes(drive, choice["id"])
+
+    photo = load_raster_photo_from_bytes(raw, filename=choice["name"])
+    photo = remove_bg_birefnet_from_image(photo)
+    photo = crop_to_content(photo)
+
+    w, h = photo.size
+    photo = photo.crop((0, 0, w, int(h * PHOTO_TOP_CROP_FRACTION)))
+
+    photo = fade_bottom(photo, fade_frac=0.55)
+
+    photo = add_right_shadow(
+        photo,
+        offset_x=35,
+        offset_y=8,
+        blur_radius=22,
+        opacity=115,
+    )
+
+    return photo
+
+
+def paste_coach_photo(canvas, photo):
+    canvas_w, canvas_h = canvas.size
+
+    ph = photo.copy()
+
+    target_top_y = int(canvas_h * 0.205)
+    target_h = int((canvas_h - target_top_y) * 1.15)
+
+    scale = target_h / ph.height
+
+    ph = ph.resize(
+        (
+            max(1, int(ph.width * scale)),
+            max(1, int(ph.height * scale)),
+        ),
+        Image.LANCZOS,
+    )
+
+    x = int((canvas_w - ph.width) / 2 + canvas_w * 0.10)
+    y = target_top_y
+
+    canvas.alpha_composite(ph, (x, y))
+
+    coach_bottom_canvas = y + ph.height
+    bg_fade_h = int(ph.height * PLAYER_FADE_FRAC)
+    bg_fade_top = coach_bottom_canvas - bg_fade_h
+
+    if bg_fade_h > 1 and bg_fade_top < canvas_h:
+        overlay = Image.new("RGBA", (canvas_w, bg_fade_h), (0, 0, 0, 0))
+        opx = overlay.load()
+
+        for yy in range(bg_fade_h):
+            a = int(255 * (yy / (bg_fade_h - 1)))
+
+            for xx in range(canvas_w):
+                opx[xx, yy] = (0, 0, 0, a)
+
+        canvas.alpha_composite(overlay, (0, bg_fade_top))
+
+
+def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
+    r, c = find_stat_block(data, source_title)
+
+    if r is None:
+        return []
+
+    out = []
+
+    for rr in range(r + 2, min(r + 30, len(data))):
+        row = data[rr]
+
+        if len(row) <= c + 2:
+            continue
+
+        rank = str(row[c] or "").strip()
+        coach = str(row[c + 1] or "").strip()
+        value = str(row[c + 2] or "").strip()
+
+        if not coach or not value:
+            continue
+
+        if max_rank is not None:
+            try:
+                rank_num = int(float(rank))
+            except Exception:
+                continue
+
+            if rank_num > max_rank:
+                continue
+
+        out.append({
+            "rank": rank,
+            "coach": coach,
+            "value": value,
+        })
+
+    if top_n is not None:
+        out = out[:top_n]
+
+    return out
+
+
+def build_coach_stat_image(background, frame, coach_photo, entry, stat_cfg, season_label, out_path):
+    bg = background.copy().convert("RGBA")
+    frame = frame.copy().convert("RGBA")
+
+    if frame.size != bg.size:
+        frame = frame.resize(bg.size, Image.LANCZOS)
+
+    canvas = bg.copy()
+    W, H = canvas.size
+    draw = ImageDraw.Draw(canvas)
+
+    title_box = (
+        int(W * 0.055),
+        int(H * 0.045),
+        int(W * 0.945),
+        int(H * 0.120),
+    )
+
+    subtitle_box = (
+        int(W * 0.120),
+        int(H * 0.125),
+        int(W * 0.880),
+        int(H * 0.175),
+    )
+
+    rank_box = (
+        int(W * 0.105),
+        int(H * 0.220),
+        int(W * 0.315),
+        int(H * 0.365),
+    )
+
+    name_box = (
+        int(W * 0.465),
+        int(H * 0.775),
+        int(W * 0.965),
+        int(H * 0.845),
+    )
+
+    value_box = (
+        int(W * 0.465),
+        int(H * 0.850),
+        int(W * 0.965),
+        int(H * 0.915),
+    )
+
+    stat_box = (
+        int(W * 0.465),
+        int(H * 0.918),
+        int(W * 0.965),
+        int(H * 0.975),
+    )
+
+    title_text = "COACHING STATS TOPS"
+    subtitle_text = f"GALAKSIA {season_label.upper()} COACHING RECORDS"
+
+    title_font = fit_font_box(
+        draw,
+        title_text,
+        title_box[2] - title_box[0],
+        title_box[3] - title_box[1],
+        int(H * 0.085),
+        min_size=30,
+        stroke_width=3,
+    )
+
+    subtitle_font = fit_font_box(
+        draw,
+        subtitle_text,
+        subtitle_box[2] - subtitle_box[0],
+        subtitle_box[3] - subtitle_box[1],
+        int(H * 0.045),
+        min_size=18,
+        stroke_width=2,
+    )
+
+    draw_center_in_box(
+        draw,
+        title_text,
+        title_box,
+        title_font,
+        fill=WHITE,
+        stroke_width=3,
+        stroke_fill=BLACK,
+    )
+
+    draw_center_in_box(
+        draw,
+        subtitle_text,
+        subtitle_box,
+        subtitle_font,
+        fill=(220, 220, 220, 255),
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+    paste_coach_photo(canvas, coach_photo)
+
+    canvas.alpha_composite(frame, (0, 0))
+    draw = ImageDraw.Draw(canvas)
+
+    rank_img = make_rank_image(
+        entry["rank"],
+        rank_box[2] - rank_box[0],
+        rank_box[3] - rank_box[1],
+    )
+
+    rank_x = int(rank_box[0] + ((rank_box[2] - rank_box[0]) - rank_img.width) / 2)
+    rank_y = int(rank_box[1] + ((rank_box[3] - rank_box[1]) - rank_img.height) / 2)
+
+    canvas.alpha_composite(rank_img, (rank_x, rank_y))
+
+    coach_text = entry["coach"].upper()
+
+    name_font = fit_font_box(
+        draw,
+        coach_text,
+        name_box[2] - name_box[0],
+        name_box[3] - name_box[1],
+        int(H * 0.056),
+        min_size=20,
+        stroke_width=3,
+    )
+
+    draw_center_in_box(
+        draw,
+        coach_text,
+        name_box,
+        name_font,
+        fill=WHITE,
+        stroke_width=3,
+        stroke_fill=BLACK,
+    )
+
+    value_text = str(entry["value"]).upper()
+    stat_text = stat_cfg["value_suffix"].upper()
+
+    value_font = fit_font_box(
+        draw,
+        value_text,
+        value_box[2] - value_box[0],
+        value_box[3] - value_box[1],
+        int(H * 0.078),
+        min_size=28,
+        stroke_width=3,
+    )
+
+    stat_font = fit_font_box(
+        draw,
+        stat_text,
+        stat_box[2] - stat_box[0],
+        stat_box[3] - stat_box[1],
+        int(H * 0.040),
+        min_size=14,
+        stroke_width=2,
+    )
+
+    draw_center_in_box(
+        draw,
+        value_text,
+        value_box,
+        value_font,
+        fill=GREEN,
+        stroke_width=3,
+        stroke_fill=BLACK,
+    )
+
+    draw_center_in_box(
+        draw,
+        stat_text,
+        stat_box,
+        stat_font,
+        fill=(235, 235, 235, 255),
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+    canvas.convert("RGB").save(out_path, "PNG", quality=95)
+
+
+def safe_coach_filename(value):
+    return re.sub(r"[^A-Za-z0-9]+", "_", str(value or "").strip()).strip("_")
+
+
+def build_coach_stats_caption(season_info, group_label, items):
+    lines = []
+
+    for item in items:
+        rank = item.get("rank", "")
+        coach = item.get("player", "")
+        value = item.get("value", "")
+        suffix = item.get("value_suffix", "")
+
+        lines.append(f"#{rank} {coach} — {value} {suffix}".rstrip())
+
+    block = "\n".join(lines)
+
+    caption = (
+        f"⚫⚪🟢 Galaksia Praha 23 — Coaching Stats\n"
+        f"📋 {group_label} — {season_info['label']}\n\n"
+        f"{block}\n\n"
+        f"👏 Congratulations to all coaches included in these rankings.\n\n"
+        f"Win as One Team\n"
+        f"⚫⚪🟢 Galaksia Praha 23\n\n"
+        f"#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball "
+        f"#CoachStats #Coaching #TeamStats #WinAsOneTeam"
+    )
+
+    return caption
+
+
+def generate_coach_image_item(background, frame, drive, cfg, entry, season_label, prefix):
+    safe_stat = safe_coach_filename(cfg["source_title"])
+    safe_rank = safe_coach_filename(entry["rank"])
+    safe_coach = safe_coach_filename(entry["coach"])
+
+    out_path = os.path.join(
+        OUTPUT_DIR,
+        f"{prefix}_{safe_stat}_{safe_rank}_{safe_coach}.png"
+    )
+
+    coach_photo = get_coach_photo(drive, entry["coach"])
+
+    build_coach_stat_image(
+        background=background,
+        frame=frame,
+        coach_photo=coach_photo,
+        entry=entry,
+        stat_cfg=cfg,
+        season_label=season_label,
+        out_path=out_path,
+    )
+
+    story_path = make_story_version(out_path)
+
+    print(f"  saved {out_path}")
+
+    return {
+        "rank": entry["rank"],
+        "player": entry["coach"],
+        "value": entry["value"],
+        "value_suffix": cfg["value_suffix"],
+        "flag_emoji": "",
+        "instagram": "",
+        "group_label": "Coach Stats",
+        "path": out_path,
+        "story_path": story_path,
+    }
+
+
+def make_coach_manifest_group(group_key, group_label, season_info, items):
+    return {
+        "group_key": group_key,
+        "group_label": group_label,
+        "stat_title": group_label,
+        "source_title": "COACH STATS",
+        "caption": build_coach_stats_caption(season_info, group_label, items),
+        "items": items,
+    }
+
+
+def generate_coach_stats_manifest(client, drive, season_info):
+    background = load_drive_image(
+        drive,
+        TOP_STATS_ASSETS_FOLDER_ID,
+        BACKGROUND_FILE_NAME,
+    )
+
+    frame = load_drive_image(
+        drive,
+        TOP_STATS_ASSETS_FOLDER_ID,
+        FRAME_FILE_NAME,
+    )
+
+    manifest = []
+
+    all_time_data = load_top_tab(client, TOP_COACHES_ALL_TIME_TAB)
+    current_data = load_top_tab(client, TOP_COACHES_CURRENT_TAB)
+
+    all_time_pairs = []
+
+    for cfg in COACH_STAT_CONFIGS:
+        entries = parse_coach_entries(
+            all_time_data,
+            cfg["source_title"],
+            max_rank=3,
+        )
+
+        for entry in entries:
+            all_time_pairs.append((cfg, entry))
+
+    if len(all_time_pairs) <= 10:
+        items = []
+
+        for cfg, entry in all_time_pairs:
+            item = generate_coach_image_item(
+                background=background,
+                frame=frame,
+                drive=drive,
+                cfg=cfg,
+                entry=entry,
+                season_label="All Time",
+                prefix="coach_all_time",
+            )
+            items.append(item)
+
+        if items:
+            manifest.append(
+                make_coach_manifest_group(
+                    "coach_all_time",
+                    "All-Time Coach Stats",
+                    season_info,
+                    items,
+                )
+            )
+
+    else:
+        main_items = []
+
+        for cfg in COACH_STAT_CONFIGS:
+            if _norm(cfg["source_title"]) == _norm("POINTS PER GAME"):
+                continue
+
+            entries = parse_coach_entries(
+                all_time_data,
+                cfg["source_title"],
+                max_rank=3,
+            )
+
+            for entry in entries:
+                item = generate_coach_image_item(
+                    background=background,
+                    frame=frame,
+                    drive=drive,
+                    cfg=cfg,
+                    entry=entry,
+                    season_label="All Time",
+                    prefix="coach_all_time",
+                )
+                main_items.append(item)
+
+        if main_items:
+            manifest.append(
+                make_coach_manifest_group(
+                    "coach_all_time",
+                    "All-Time Coach Stats",
+                    season_info,
+                    main_items,
+                )
+            )
+
+        ppg_cfg = next(
+            cfg for cfg in COACH_STAT_CONFIGS
+            if _norm(cfg["source_title"]) == _norm("POINTS PER GAME")
+        )
+
+        ppg_entries = parse_coach_entries(
+            all_time_data,
+            ppg_cfg["source_title"],
+            top_n=10,
+        )
+
+        ppg_items = []
+
+        for entry in ppg_entries:
+            item = generate_coach_image_item(
+                background=background,
+                frame=frame,
+                drive=drive,
+                cfg=ppg_cfg,
+                entry=entry,
+                season_label="All Time",
+                prefix="coach_all_time_ppg",
+            )
+            ppg_items.append(item)
+
+        if ppg_items:
+            manifest.append(
+                make_coach_manifest_group(
+                    "coach_all_time_ppg",
+                    "All-Time Coach Points Per Game",
+                    season_info,
+                    ppg_items,
+                )
+            )
+
+    current_stats_to_post = [
+        "MATCHES COACHED",
+        "POINTS PER GAME",
+    ]
+
+    for stat_name in current_stats_to_post:
+        cfg = next(
+            x for x in COACH_STAT_CONFIGS
+            if _norm(x["source_title"]) == _norm(stat_name)
+        )
+
+        entries = parse_coach_entries(
+            current_data,
+            cfg["source_title"],
+            top_n=10,
+        )
+
+        items = []
+
+        for entry in entries:
+            item = generate_coach_image_item(
+                background=background,
+                frame=frame,
+                drive=drive,
+                cfg=cfg,
+                entry=entry,
+                season_label=season_info["label"],
+                prefix="coach_current",
+            )
+            items.append(item)
+
+        if items:
+            manifest.append(
+                make_coach_manifest_group(
+                    f"coach_current_{safe_coach_filename(stat_name).lower()}",
+                    f"Current Season Coaches — {cfg['caption_title']}",
+                    season_info,
+                    items,
+                )
+            )
+
+    return manifest
+
 def build_award_image(background, frame, player_photo, player_name, award_title, season_info, out_path, flag_img=None):
     bg = background.copy().convert("RGBA")
     frame = frame.copy().convert("RGBA")
@@ -4483,6 +5123,20 @@ def generate_due_top_stats():
                 "caption_title": "Season Summary",
                 "delay": TEAM_SUMMARY_DELAY,
             }
+
+        elif _norm(APP_TEST_STAT) in (
+            _norm("COACH STATS"),
+            _norm("COACHES"),
+            _norm("COACHING STATS"),
+        ):
+            stat_cfg = {
+                "kind": "coach_stats",
+                "title": "COACH STATS",
+                "source_title": "COACH STATS",
+                "caption_title": "Coach Stats",
+                "delay": COACH_STATS_DELAY,
+            }
+
         else:
             for cfg in STAT_CONFIGS:
                 if _norm(cfg["source_title"]) == _norm(APP_TEST_STAT) or _norm(cfg["title"]) == _norm(APP_TEST_STAT):
@@ -4515,6 +5169,17 @@ def generate_due_top_stats():
         print(f"Due today: Season Summary / {season_info['label']}")
 
         manifest = generate_team_summary_manifest(client, drive, season_info)
+
+        with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+        print(f"Generation complete. Groups ready: {len(manifest)}")
+        return
+
+    if stat_cfg.get("kind") == "coach_stats":
+        print(f"Due today: Coach Stats / {season_info['label']}")
+
+        manifest = generate_coach_stats_manifest(client, drive, season_info)
 
         with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
             json.dump(manifest, f, ensure_ascii=False, indent=2)
