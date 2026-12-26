@@ -837,7 +837,7 @@ def add_right_shadow(img, offset_x=35, offset_y=8, blur_radius=22, opacity=115):
 
     return out
 
-def get_player_photo(drive, player_name):
+def get_player_photo(drive, player_name, preferred_stems=("motm", "bday", "front")):
     player_folders = list_children(drive, PLAYER_PHOTOS_ROOT_FOLDER_ID, only_folders=True)
     folder_id = find_player_folder_id(player_folders, player_name)
 
@@ -848,7 +848,7 @@ def get_player_photo(drive, player_name):
 
     preferred = []
 
-    for stem in ("motm", "bday", "front"):
+    for stem in preferred_stems:
         matches = [
             f for f in files
             if _norm(strip_extension(f["name"])) == _norm(stem)
@@ -2672,7 +2672,13 @@ def generate_tots_manifest(client, drive, season_info):
             f"{prefix}_{idx}_{safe_award}_{safe_player}.png"
         )
 
-        photo = get_player_photo(drive, player_name)
+        is_boost_award = "boost" in award_title.lower()
+
+        photo = get_player_photo(
+            drive,
+            player_name,
+            preferred_stems=("bday", "motm", "front") if is_boost_award else ("motm", "bday", "front"),
+        )
         nationality = get_nationality_for_player(client, player_name)
         flag_img = get_player_flag_image(client, drive, player_name)
         flag_emoji = get_caption_flag_emoji(client, nationality)
