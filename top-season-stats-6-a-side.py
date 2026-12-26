@@ -3814,7 +3814,7 @@ def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
     return out
 
 
-def build_coach_stat_image(background, frame, coach_photo, entry, stat_cfg, season_label, out_path):
+def build_coach_stat_image(background, frame, coach_photo, entry, stat_cfg, season_label, out_path, flag_img=None):
     bg = background.copy().convert("RGBA")
     frame = frame.copy().convert("RGBA")
 
@@ -3844,6 +3844,13 @@ def build_coach_stat_image(background, frame, coach_photo, entry, stat_cfg, seas
         int(H * 0.220),
         int(W * 0.315),
         int(H * 0.365),
+    )
+
+    flag_box = (
+        int(W * 0.145),
+        int(H * 0.390),
+        int(W * 0.275),
+        int(H * 0.450),
     )
 
     name_box = (
@@ -3926,6 +3933,31 @@ def build_coach_stat_image(background, frame, coach_photo, entry, stat_cfg, seas
 
     canvas.alpha_composite(rank_img, (rank_x, rank_y))
 
+    if flag_img:
+        flag = flag_img.copy().convert("RGBA")
+
+        box_w = flag_box[2] - flag_box[0]
+        box_h = flag_box[3] - flag_box[1]
+
+        scale = min(box_w / flag.width, box_h / flag.height) * 0.8
+
+        flag = flag.resize(
+            (
+                max(1, int(flag.width * scale)),
+                max(1, int(flag.height * scale)),
+            ),
+            Image.LANCZOS,
+        )
+
+        alpha = flag.split()[3]
+        alpha = alpha.point(lambda p: int(p * 0.9))
+        flag.putalpha(alpha)
+
+        fx = int(flag_box[0] + (box_w - flag.width) / 2)
+        fy = int(flag_box[1] + (box_h - flag.height) / 2)
+
+        canvas.alpha_composite(flag, (fx, fy))
+
     coach_text = entry["coach"].upper()
 
     name_font = fit_font_box(
@@ -4002,20 +4034,28 @@ def build_coach_stats_caption(season_info, group_label, items):
     lines = []
 
     for item in items:
+        flag = item.get("flag_emoji", "").strip()
+        flag_prefix = f"{flag} " if flag else ""
+
+        instagram = normalize_instagram_handle(item.get("instagram", ""))
+        tag_suffix = f" @{instagram}" if instagram else ""
+
         rank = item.get("rank", "")
         coach = item.get("player", "")
         value = item.get("value", "")
         suffix = item.get("value_suffix", "")
 
-        lines.append(f"#{rank} {coach} — {value} {suffix}".rstrip())
+        lines.append(
+            f"{flag_prefix}#{rank} {coach} — {value} {suffix}{tag_suffix}".rstrip()
+        )
 
-    block = "\n".join(lines)
+    coaches_block = "\n".join(lines)
 
     caption = (
-        f"⚫⚪🟢 Galaksia Praha 23 — Coaching Stats\n"
-        f"📋 {group_label} — {season_info['label']}\n\n"
-        f"{block}\n\n"
-        f"👏 Congratulations to all coaches included in these rankings.\n\n"
+        f"⚫⚪🟢 Coaching Stats Tops — {group_label}\n"
+        f"🏆 Coaches — {season_info['label']}\n\n"
+        f"{coaches_block}\n\n"
+        f"👏 Congratulations to everyone included in this coaching ranking.\n\n"
         f"Win as One Team\n"
         f"⚫⚪🟢 Galaksia Praha 23\n\n"
         f"#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball "
@@ -4025,7 +4065,7 @@ def build_coach_stats_caption(season_info, group_label, items):
     return caption
 
 
-def generate_coach_image_item(background, frame, drive, cfg, entry, season_label, prefix):
+def generate_coach_image_item(background, frame, client, drive, cfg, entry, season_label, prefix):
     safe_stat = safe_coach_filename(cfg["source_title"])
     safe_rank = safe_coach_filename(entry["rank"])
     safe_coach = safe_coach_filename(entry["coach"])
@@ -4035,7 +4075,14 @@ def generate_coach_image_item(background, frame, drive, cfg, entry, season_label
         f"{prefix}_{safe_stat}_{safe_rank}_{safe_coach}.png"
     )
 
-    coach_photo = get_coach_photo(drive, entry["coach"])
+    coach_name = entry["coach"]
+
+    coach_photo = get_coach_photo(drive, coach_name)
+
+    nationality = get_nationality_for_player(client, coach_name)
+    flag_img = get_player_flag_image(client, drive, coach_name)
+    flag_emoji = get_caption_flag_emoji(client, nationality)
+    instagram = get_instagram_for_player(client, coach_name)
 
     build_coach_stat_image(
         background=background,
@@ -4045,6 +4092,7 @@ def generate_coach_image_item(background, frame, drive, cfg, entry, season_label
         stat_cfg=cfg,
         season_label=season_label,
         out_path=out_path,
+        flag_img=flag_img,
     )
 
     story_path = make_story_version(out_path)
@@ -4053,11 +4101,11 @@ def generate_coach_image_item(background, frame, drive, cfg, entry, season_label
 
     return {
         "rank": entry["rank"],
-        "player": entry["coach"],
+        "player": coach_name,
         "value": entry["value"],
         "value_suffix": cfg["value_suffix"],
-        "flag_emoji": "",
-        "instagram": "",
+        "flag_emoji": flag_emoji,
+        "instagram": instagram,
         "group_label": "Coach Stats",
         "path": out_path,
         "story_path": story_path,
@@ -4117,6 +4165,7 @@ def generate_coach_stats_manifest(client, drive, season_info):
                 entry=entry,
                 season_label="All Time",
                 prefix="coach_all_time",
+                client=client,
             )
             items.append(item)
 
@@ -4152,6 +4201,7 @@ def generate_coach_stats_manifest(client, drive, season_info):
                     entry=entry,
                     season_label="All Time",
                     prefix="coach_all_time",
+                    client=client,
                 )
                 main_items.append(item)
 
@@ -4187,6 +4237,7 @@ def generate_coach_stats_manifest(client, drive, season_info):
                 entry=entry,
                 season_label="All Time",
                 prefix="coach_all_time_ppg",
+                client=client,
             )
             ppg_items.append(item)
 
@@ -4228,6 +4279,7 @@ def generate_coach_stats_manifest(client, drive, season_info):
                 entry=entry,
                 season_label=season_info["label"],
                 prefix="coach_current",
+                client=client,
             )
             items.append(item)
 
