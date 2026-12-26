@@ -12,3 +12,6 @@ cairosvg
 einops
 kornia
 timm
+pandas
+selenium
+webdriver-manager
