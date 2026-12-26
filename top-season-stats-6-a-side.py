@@ -103,7 +103,7 @@ GREEN = (58, 205, 88, 255)
 
 # --- Local app testing ---
 APP_TEST_DESIGN_ONLY = False
-APP_TEST_STAT = "ASSISTS"   # Change this to test another stat
+APP_TEST_STAT = "SEASON AWARDS"   # Change this to test another stat
 APP_TEST_MAX_PLAYERS_PER_GROUP = 3 # Set to None to generate all
 
 # Posting schedule: days after last League match of the season
@@ -848,7 +848,7 @@ def get_player_photo(drive, player_name):
 
     preferred = []
 
-    for stem in ("bday", "front"):
+    for stem in ("motm", "bday", "front"):
         matches = [
             f for f in files
             if _norm(strip_extension(f["name"])) == _norm(stem)
@@ -2011,7 +2011,7 @@ def get_tots_player_photo(drive, player_name):
 
     preferred = []
 
-    for stem in ("bday", "front"):
+    for stem in ("motm", "bday", "front"):
         matches = [
             f for f in files
             if _norm(strip_extension(f["name"])) == _norm(stem)
@@ -2293,6 +2293,89 @@ def build_tots_image(client, drive, background, team_cfg, out_path):
 
     canvas.convert("RGB").save(out_path, "PNG", quality=95)
 
+def make_rank_image(rank, box_w, box_h):
+    s = str(rank).strip()
+
+    try:
+        n = int(float(s))
+    except Exception:
+        n = 0
+
+    if n:
+        if 10 <= n % 100 <= 20:
+            suffix = "TH"
+        else:
+            suffix = {1: "ST", 2: "ND", 3: "RD"}.get(n % 10, "TH")
+        main_text = f"#{n}"
+    else:
+        suffix = ""
+        main_text = f"#{s}"
+
+    for main_size in range(int(box_h * 0.64), 20, -2):
+        suffix_size = max(12, int(main_size * 0.34))
+
+        main_font = load_font(main_size)
+        suffix_font = load_font(suffix_size)
+
+        stroke_main = max(2, int(main_size * 0.055))
+        stroke_suffix = max(1, int(suffix_size * 0.055))
+
+        tmp = Image.new("RGBA", (box_w * 2, box_h * 2), (0, 0, 0, 0))
+        td = ImageDraw.Draw(tmp)
+
+        mb = td.textbbox((0, 0), main_text, font=main_font, stroke_width=stroke_main)
+        sb = td.textbbox((0, 0), suffix, font=suffix_font, stroke_width=stroke_suffix)
+
+        main_w = mb[2] - mb[0]
+        main_h = mb[3] - mb[1]
+        suffix_w = sb[2] - sb[0]
+        suffix_h = sb[3] - sb[1]
+
+        gap = max(1, int(main_size * 0.015))
+
+        total_w = main_w + suffix_w + gap
+        total_h = max(main_h, int(main_h * 0.16) + suffix_h)
+
+        if total_w <= box_w * 0.88 and total_h <= box_h * 0.82:
+            break
+
+    img_w = int(total_w + 40)
+    img_h = int(total_h + 40)
+
+    img = Image.new("RGBA", (img_w, img_h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    main_x = 20 - mb[0]
+    main_y = 20 - mb[1] + ((img_h - 40) - main_h) / 2
+
+    suffix_x = main_x + main_w + gap
+    suffix_y = main_y + main_h * 0.04
+
+    d.text(
+        (main_x, main_y),
+        main_text,
+        font=main_font,
+        fill=GREEN,
+        stroke_width=stroke_main,
+        stroke_fill=BLACK,
+    )
+
+    if suffix:
+        d.text(
+            (suffix_x, suffix_y),
+            suffix,
+            font=suffix_font,
+            fill=GREEN,
+            stroke_width=stroke_suffix,
+            stroke_fill=BLACK,
+        )
+
+    bbox = img.getbbox()
+    if bbox:
+        img = img.crop(bbox)
+
+    return img
+
 def build_award_image(background, frame, player_photo, player_name, award_title, season_info, out_path, flag_img=None):
     bg = background.copy().convert("RGBA")
     frame = frame.copy().convert("RGBA")
@@ -2318,6 +2401,13 @@ def build_award_image(background, frame, player_photo, player_name, award_title,
         int(H * 0.175),
     )
 
+    rank_box = (
+        int(W * 0.105),
+        int(H * 0.220),
+        int(W * 0.315),
+        int(H * 0.365),
+    )
+
     flag_box = (
         int(W * 0.145),
         int(H * 0.390),
@@ -2333,7 +2423,7 @@ def build_award_image(background, frame, player_photo, player_name, award_title,
     )
 
     award_box = (
-        int(W * 0.465),
+        int(W * 0.385),
         int(H * 0.850),
         int(W * 0.965),
         int(H * 0.975),
@@ -2386,6 +2476,17 @@ def build_award_image(background, frame, player_photo, player_name, award_title,
 
     canvas.alpha_composite(frame, (0, 0))
     draw = ImageDraw.Draw(canvas)
+
+    rank_img = make_rank_image(
+        "1",
+        rank_box[2] - rank_box[0],
+        rank_box[3] - rank_box[1],
+    )
+
+    rank_x = int(rank_box[0] + ((rank_box[2] - rank_box[0]) - rank_img.width) / 2)
+    rank_y = int(rank_box[1] + ((rank_box[3] - rank_box[1]) - rank_img.height) / 2)
+
+    canvas.alpha_composite(rank_img, (rank_x, rank_y))
 
     if flag_img:
         flag = flag_img.copy().convert("RGBA")
@@ -2441,7 +2542,7 @@ def build_award_image(background, frame, player_photo, player_name, award_title,
         award_text,
         award_box[2] - award_box[0],
         award_box[3] - award_box[1],
-        int(H * 0.052),
+        int(H * 0.070),
         min_size=18,
         stroke_width=3,
     )
@@ -3124,10 +3225,23 @@ def generate_due_top_stats():
     if APP_TEST_DESIGN_ONLY:
         stat_cfg = None
 
-        for cfg in STAT_CONFIGS:
-            if _norm(cfg["source_title"]) == _norm(APP_TEST_STAT) or _norm(cfg["title"]) == _norm(APP_TEST_STAT):
-                stat_cfg = cfg
-                break
+        if _norm(APP_TEST_STAT) in (
+            _norm("TEAM OF THE SEASON"),
+            _norm("TOTS"),
+            _norm("SEASON AWARDS"),
+        ):
+            stat_cfg = {
+                "kind": "team_of_the_season",
+                "title": "TEAM OF THE SEASON",
+                "source_title": "TEAM OF THE SEASON",
+                "caption_title": "Team of the Season",
+                "delay": TOTS_DELAY,
+            }
+        else:
+            for cfg in STAT_CONFIGS:
+                if _norm(cfg["source_title"]) == _norm(APP_TEST_STAT) or _norm(cfg["title"]) == _norm(APP_TEST_STAT):
+                    stat_cfg = cfg
+                    break
 
         if not stat_cfg:
             raise RuntimeError(f'Unknown APP_TEST_STAT: {APP_TEST_STAT}')
