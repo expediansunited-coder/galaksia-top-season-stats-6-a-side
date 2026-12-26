@@ -38,6 +38,16 @@ try:
 except ImportError:
     fitz = None
 
+import pandas as pd
+
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+from webdriver_manager.chrome import ChromeDriverManager
+
 
 # ============================================================
 # CONFIG
@@ -74,6 +84,9 @@ FLAGS_FOLDER_ID = "1a86OhVTr1hr93ri2w67o7-nGZishLLS2"
 TOP_STATS_ASSETS_FOLDER_ID = "1D9K5oyb57xp-AELwoD1w1i8TMKjGdAyz"
 BACKGROUND_FILE_NAME = "6-a-side.jpeg"
 FRAME_FILE_NAME = "6-a-side frame.png"
+
+TEAM_SUMMARY_BACKGROUND_FILE_NAME = "6-a-side team.png"
+TEAM_STANDINGS_BACKGROUND_FILE_NAME = "6-a-side rankings.png"
 
 OUTPUT_DIR = "output"
 MANIFEST_FILE = os.path.join(OUTPUT_DIR, "top_season_stats_6aside_manifest.json")
@@ -186,6 +199,8 @@ STAT_CONFIGS = [
 
 TOTS_DELAY = FIRST_STAT_DELAY + 9
 
+TEAM_SUMMARY_DELAY = FIRST_STAT_DELAY + 10
+
 TOTS_TEAM_SOURCES = [
     {
         "tab": TOTS_AB_TAB,
@@ -202,6 +217,53 @@ TOTS_TEAM_SOURCES = [
         "group_label": "Team of the Season C/D",
     },
 ]
+
+RANKING_CONFIGS = [
+    {
+        "team": "6A",
+        "source": "pkfl",
+        "url": "https://pkfl.cz/liga/s183/s2vse/s365",
+        "league_label": "PKFL",
+    },
+    {
+        "team": "6B",
+        "source": "psmf",
+        "url": "https://www.psmf.cz/souteze/2026-hanspaulska-liga-podzim/6-j/",
+        "league_label": "6.J",
+    },
+    {
+        "team": "6C",
+        "source": "psmf",
+        "url": "https://www.psmf.cz/souteze/2026-hanspaulska-liga-podzim/8-b/",
+        "league_label": "8.B",
+    },
+    {
+        "team": "6D",
+        "source": "pkfl",
+        "url": "https://pkfl.cz/liga/s183/s2vse/s39",
+        "league_label": "PKFL",
+    },
+    {
+        "team": "VETs",
+        "source": "psmf",
+        "url": "https://www.psmf.cz/souteze/2026-veteranska-liga-podzim/3-d/",
+        "league_label": "3.D",
+    },
+]
+
+chrome_options = Options()
+
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/121.0.0.0 Safari/537.36"
+)
+
+chrome_options.add_argument(f"user-agent={USER_AGENT}")
+chrome_options.add_argument("--headless=new")
+chrome_options.add_argument("--no-sandbox")
+chrome_options.add_argument("--disable-dev-shm-usage")
+chrome_options.add_argument("--disable-blink-features=AutomationControlled")
 
 # ============================================================
 # AUTH
@@ -1145,6 +1207,15 @@ def due_stat_for_today(season_info):
             "delay": TOTS_DELAY,
         }
 
+    if today == last_match + timedelta(days=TEAM_SUMMARY_DELAY):
+        return {
+            "kind": "team_summary",
+            "title": "SEASON SUMMARY",
+            "source_title": "SEASON SUMMARY",
+            "caption_title": "Season Summary",
+            "delay": TEAM_SUMMARY_DELAY,
+        }
+
     return None
 
 # ============================================================
@@ -1933,6 +2004,1162 @@ def make_story_version(feed_img_path):
     bg.save(out, "PNG", quality=95)
 
     return out
+
+# ============================================================
+# TEAM SUMMARY / SEASON STANDINGS
+# ============================================================
+
+def clean_text(text):
+    if not text:
+        return ""
+
+    cleaned = str(text).replace("\xa0", " ").replace("\n", " ").replace("\r", "")
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def is_galaksia_team_name(name):
+    n = _norm(name)
+    return "galaksia" in n or "gp23" in n
+
+
+def parse_int(value):
+    s = str(value or "").strip()
+
+    try:
+        return int(float(s.replace(",", ".")))
+    except Exception:
+        return 0
+
+
+def parse_score(score):
+    s = str(score or "").strip()
+
+    m = re.search(r"(-?\d+)\s*[:\-]\s*(-?\d+)", s)
+
+    if not m:
+        return 0, 0
+
+    return int(m.group(1)), int(m.group(2))
+
+
+def score_diff(score):
+    gf, ga = parse_score(score)
+    return str(gf - ga)
+
+
+def scrape_psmf_ranking_table(driver, url):
+    ranking_rows = []
+
+    try:
+        print(f"[{time.strftime('%H:%M:%S')}] Scraping PSMF ranking: {url}")
+
+        driver.get(url)
+
+        wait = WebDriverWait(driver, 60)
+        wait.until(EC.presence_of_element_located((By.CLASS_NAME, "component__inside")))
+
+        time.sleep(2)
+
+        tables_box = driver.find_element(By.CSS_SELECTOR, "div.ci-tables")
+
+        vysledna_btn = None
+        actions = tables_box.find_elements(By.CSS_SELECTOR, "a.tables-action")
+
+        for btn in actions:
+            title = clean_text(btn.text or btn.get_attribute("title"))
+
+            if "výsledná" in title.lower():
+                vysledna_btn = btn
+                break
+
+        if vysledna_btn:
+            if "is-active" not in (vysledna_btn.get_attribute("class") or ""):
+                driver.execute_script("arguments[0].scrollIntoView(true);", vysledna_btn)
+                time.sleep(0.5)
+
+                try:
+                    vysledna_btn.click()
+                except Exception:
+                    driver.execute_script("arguments[0].click();", vysledna_btn)
+
+                time.sleep(1.5)
+
+        table = tables_box.find_element(By.CSS_SELECTOR, "table.tables-table")
+        rows = table.find_elements(By.CSS_SELECTOR, "tbody tr")
+
+        for row in rows:
+            tds = row.find_elements(By.TAG_NAME, "td")
+
+            if len(tds) < 8:
+                continue
+
+            position = clean_text(tds[0].get_attribute("textContent")).rstrip(".")
+            team = clean_text(tds[1].get_attribute("textContent"))
+            matches_played = clean_text(tds[2].get_attribute("textContent"))
+            wins = clean_text(tds[3].get_attribute("textContent"))
+            draws = clean_text(tds[4].get_attribute("textContent"))
+            losses = clean_text(tds[5].get_attribute("textContent"))
+            score = clean_text(tds[6].get_attribute("textContent"))
+            points = clean_text(tds[7].get_attribute("textContent"))
+
+            ranking_rows.append({
+                "Position": parse_int(position),
+                "Team": team,
+                "Matches Played": parse_int(matches_played),
+                "Wins": parse_int(wins),
+                "Draws": parse_int(draws),
+                "Losses": parse_int(losses),
+                "Score": score,
+                "Diff": score_diff(score),
+                "Points": parse_int(points),
+            })
+
+    except Exception as e:
+        print(f"  Warning: Could not extract PSMF ranking from {url} ({e})")
+
+    return pd.DataFrame(ranking_rows)
+
+
+def extract_pkfl_league_label(driver):
+    try:
+        league_titles = driver.find_elements(By.CSS_SELECTOR, "span.league-title")
+
+        for title in league_titles:
+            title_text = clean_text(title.get_attribute("textContent"))
+
+            if "ligy" not in title_text.lower():
+                continue
+
+            parent = title.find_element(By.XPATH, "./parent::*")
+            dropdowns = parent.find_elements(By.CSS_SELECTOR, "div.filter-dropdown")
+
+            for dd in dropdowns:
+                try:
+                    strong = dd.find_element(By.CSS_SELECTOR, "button.dropbtn strong")
+                    label = clean_text(strong.get_attribute("textContent"))
+
+                    options = dd.find_elements(By.CSS_SELECTOR, "div.dropdown-content a")
+                    option_texts = [
+                        clean_text(a.get_attribute("textContent"))
+                        for a in options
+                    ]
+
+                    if not any(re.search(r"\bliga\b", opt, re.I) for opt in option_texts):
+                        continue
+
+                    label = re.sub(r"\s*liga\s*$", "", label, flags=re.I).strip()
+
+                    if label:
+                        return label.upper()
+
+                except Exception:
+                    continue
+
+    except Exception:
+        pass
+
+    return ""
+
+
+def scrape_pkfl_ranking_table(driver, url):
+    ranking_rows = []
+    league_label = ""
+
+    try:
+        print(f"[{time.strftime('%H:%M:%S')}] Scraping PKFL ranking: {url}")
+
+        driver.get(url)
+
+        wait = WebDriverWait(driver, 30)
+        wait.until(EC.presence_of_element_located((By.ID, "grounds")))
+
+        time.sleep(1)
+
+        league_label = extract_pkfl_league_label(driver)
+
+        table = driver.find_element(By.ID, "grounds")
+        rows = table.find_elements(By.CSS_SELECTOR, "tbody tr")
+
+        for row in rows:
+            tds = row.find_elements(By.TAG_NAME, "td")
+
+            if len(tds) < 7:
+                continue
+
+            position = clean_text(tds[0].get_attribute("textContent")).rstrip(".")
+
+            team_spans = tds[1].find_elements(By.TAG_NAME, "span")
+
+            if team_spans:
+                span_texts = [
+                    clean_text(s.get_attribute("textContent"))
+                    for s in team_spans
+                    if clean_text(s.get_attribute("textContent"))
+                ]
+
+                team = max(span_texts, key=len) if span_texts else clean_text(tds[1].get_attribute("textContent"))
+            else:
+                team = clean_text(tds[1].get_attribute("textContent"))
+
+            matches_played = clean_text(tds[2].get_attribute("textContent"))
+            vrp_text = clean_text(tds[3].get_attribute("textContent"))
+
+            wins = ""
+            draws = ""
+            losses = ""
+
+            if "/" in vrp_text:
+                parts = vrp_text.split("/")
+
+                if len(parts) == 3:
+                    wins = parts[0].strip()
+                    draws = parts[1].strip()
+                    losses = parts[2].strip()
+
+            score = clean_text(tds[4].get_attribute("textContent"))
+            points = clean_text(tds[6].get_attribute("textContent"))
+
+            ranking_rows.append({
+                "Position": parse_int(position),
+                "Team": team,
+                "Matches Played": parse_int(matches_played),
+                "Wins": parse_int(wins),
+                "Draws": parse_int(draws),
+                "Losses": parse_int(losses),
+                "Score": score,
+                "Diff": score_diff(score),
+                "Points": parse_int(points),
+            })
+
+    except Exception as e:
+        print(f"  Warning: Could not extract PKFL ranking from {url} ({e})")
+
+    return pd.DataFrame(ranking_rows), league_label
+
+
+def get_galaksia_row(df):
+    if df is None or df.empty:
+        return None
+
+    for _, row in df.iterrows():
+        if is_galaksia_team_name(row.get("Team", "")):
+            return row
+
+    return None
+
+
+def collect_team_summary_stats():
+    totals = {
+        "matches": 0,
+        "wins": 0,
+        "draws": 0,
+        "losses": 0,
+        "goals_scored": 0,
+        "goals_conceded": 0,
+    }
+
+    print(f"[{time.strftime('%H:%M:%S')}] Initializing Chrome...")
+
+    driver = webdriver.Chrome(
+        service=Service(ChromeDriverManager().install()),
+        options=chrome_options,
+    )
+
+    try:
+        for cfg in RANKING_CONFIGS:
+            print("\n" + "=" * 50)
+            print(f"Processing {cfg['team']}")
+
+            if cfg["source"] == "pkfl":
+                df, _ = scrape_pkfl_ranking_table(driver, cfg["url"])
+            elif cfg["source"] == "psmf":
+                df = scrape_psmf_ranking_table(driver, cfg["url"])
+            else:
+                print(f"  Unknown source: {cfg['source']}")
+                continue
+
+            if df.empty:
+                print(f"  No ranking data found for {cfg['team']}")
+                continue
+
+            row = get_galaksia_row(df)
+
+            if row is None:
+                print(f"  No Galaksia row found for {cfg['team']}")
+                print("  Teams found:")
+                for team_name in df["Team"].tolist():
+                    print(f"    - {team_name}")
+                continue
+
+            gf, ga = parse_score(row.get("Score", ""))
+
+            matches = parse_int(row.get("Matches Played", 0))
+            wins = parse_int(row.get("Wins", 0))
+            draws = parse_int(row.get("Draws", 0))
+            losses = parse_int(row.get("Losses", 0))
+
+            totals["matches"] += matches
+            totals["wins"] += wins
+            totals["draws"] += draws
+            totals["losses"] += losses
+            totals["goals_scored"] += gf
+            totals["goals_conceded"] += ga
+
+            print(
+                f"  {cfg['team']}: "
+                f"M={matches}, W={wins}, D={draws}, L={losses}, GF={gf}, GA={ga}"
+            )
+
+    finally:
+        driver.quit()
+        print(f"[{time.strftime('%H:%M:%S')}] Chrome closed.")
+
+    return totals
+
+
+def format_rate(value):
+    try:
+        value = float(value)
+    except Exception:
+        return "0"
+
+    return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+def find_column(headers, candidates, required=True):
+    headers_norm = [_norm(h) for h in headers]
+    candidates_norm = [_norm(c) for c in candidates]
+
+    for candidate in candidates_norm:
+        for idx, header in enumerate(headers_norm):
+            if header == candidate:
+                return idx
+
+    if required:
+        raise RuntimeError(
+            f"Missing expected column. Tried {candidates}. Headers found: {headers}"
+        )
+
+    return None
+
+
+def find_player_stats_header_row(values):
+    for idx, row in enumerate(values[:25]):
+        row_norm = [_norm(c) for c in row]
+
+        has_name = any(x in row_norm for x in ("name", "player", "playername"))
+        has_stats = any(
+            x in row_norm
+            for x in (
+                "matches",
+                "matchesplayed",
+                "apps",
+                "appearances",
+                "cleansheets",
+                "yellowcards",
+                "redcards",
+            )
+        )
+
+        if has_name and has_stats:
+            return idx, row
+
+    raise RuntimeError("Could not find player stats header row.")
+
+
+def collect_player_summary_stats(client, season_info):
+    season_label = season_info["label"]
+
+    tabs = [
+        season_label,
+        f"VETs {season_label}",
+    ]
+
+    player_keys = set()
+
+    totals = {
+        "clean_sheets": 0,
+        "yellow_cards": 0,
+        "red_cards": 0,
+    }
+
+    for tab_name in tabs:
+        print(f"Reading player stats tab: {tab_name}")
+
+        ws = with_retry(client.open_by_key(STATS_SS_ID).worksheet, tab_name)
+        values = with_retry(ws.get_all_values)
+
+        if not values:
+            print(f"  Empty tab: {tab_name}")
+            continue
+
+        header_idx, headers = find_player_stats_header_row(values)
+
+        name_idx = find_column(
+            headers,
+            ["Name", "Player", "Player Name"],
+        )
+
+        matches_idx = find_column(
+            headers,
+            ["Matches", "Matches Played", "Apps", "Appearances", "MP"],
+            required=False,
+        )
+
+        clean_sheets_idx = find_column(
+            headers,
+            ["Clean Sheets", "Clean Sheet", "CS"],
+            required=False,
+        )
+
+        yellow_idx = find_column(
+            headers,
+            ["Yellow Cards", "Yellow Card", "Yellows", "YC"],
+            required=False,
+        )
+
+        red_idx = find_column(
+            headers,
+            ["Red Cards", "Red Card", "Reds", "RC"],
+            required=False,
+        )
+
+        for row in values[header_idx + 1:]:
+            if len(row) <= name_idx:
+                continue
+
+            player_name = str(row[name_idx] or "").strip()
+
+            if not player_name:
+                continue
+
+            matches = 0
+
+            if matches_idx is not None and len(row) > matches_idx:
+                matches = parse_int(row[matches_idx])
+
+            if matches_idx is None or matches > 0:
+                player_keys.add(_norm(player_name))
+
+            if clean_sheets_idx is not None and len(row) > clean_sheets_idx:
+                totals["clean_sheets"] += parse_int(row[clean_sheets_idx])
+
+            if yellow_idx is not None and len(row) > yellow_idx:
+                totals["yellow_cards"] += parse_int(row[yellow_idx])
+
+            if red_idx is not None and len(row) > red_idx:
+                totals["red_cards"] += parse_int(row[red_idx])
+
+    totals["players_used"] = len(player_keys)
+
+    return totals
+
+
+def build_second_summary_items(client, season_info, team_totals):
+    player_totals = collect_player_summary_stats(client, season_info)
+
+    matches = team_totals["matches"]
+
+    if matches:
+        goals_per_match = team_totals["goals_scored"] / matches
+        goals_allowed_per_match = team_totals["goals_conceded"] / matches
+    else:
+        goals_per_match = 0
+        goals_allowed_per_match = 0
+
+    return [
+        (format_rate(goals_per_match), "GOALS / MATCH"),
+        (format_rate(goals_allowed_per_match), "GOALS ALLOWED / MATCH"),
+        (player_totals["clean_sheets"], "CLEAN SHEETS"),
+        (player_totals["players_used"], "PLAYERS USED"),
+        (player_totals["yellow_cards"], "YELLOW CARDS"),
+        (player_totals["red_cards"], "RED CARDS"),
+    ]
+
+
+def ordinal_upper(n):
+    try:
+        n = int(float(n))
+    except Exception:
+        return str(n).upper()
+
+    if 10 <= n % 100 <= 20:
+        suffix = "TH"
+    else:
+        suffix = {1: "ST", 2: "ND", 3: "RD"}.get(n % 10, "TH")
+
+    return f"{n}{suffix}"
+
+
+def team_display_name(team):
+    team = str(team)
+
+    return {
+        "6A": "GP23 A TEAM",
+        "6B": "GP23 B TEAM",
+        "6C": "GP23 C TEAM",
+        "6D": "GP23 D TEAM",
+        "VETs": "GP23 VETERANS",
+    }.get(team, team.upper())
+
+
+def format_standings_league_label(cfg, pkfl_division_label=""):
+    team = cfg.get("team", "")
+    source = cfg.get("source", "")
+    division = str(cfg.get("league_label", "")).strip().upper()
+
+    if source == "pkfl":
+        pkfl_division_label = str(pkfl_division_label or "").strip().upper()
+
+        if pkfl_division_label:
+            return f"PKFL {pkfl_division_label}"
+
+        return "PKFL"
+
+    if source == "psmf":
+        if str(team).lower() == "vets":
+            return f"VETERÁNSKÁ LIGA {division}"
+
+        return f"HANSPAULSKÁ LIGA {division}"
+
+    return division
+
+
+def collect_season_standings_items():
+    items = []
+
+    print(f"[{time.strftime('%H:%M:%S')}] Initializing Chrome for standings...")
+
+    driver = webdriver.Chrome(
+        service=Service(ChromeDriverManager().install()),
+        options=chrome_options,
+    )
+
+    try:
+        for cfg in RANKING_CONFIGS:
+            print("\n" + "=" * 50)
+            print(f"Processing standings {cfg['team']}")
+
+            pkfl_division_label = ""
+
+            if cfg["source"] == "pkfl":
+                df, pkfl_division_label = scrape_pkfl_ranking_table(driver, cfg["url"])
+            elif cfg["source"] == "psmf":
+                df = scrape_psmf_ranking_table(driver, cfg["url"])
+            else:
+                continue
+
+            if df.empty:
+                print(f"  No ranking data found for {cfg['team']}")
+                continue
+
+            row = get_galaksia_row(df)
+
+            if row is None:
+                print(f"  No Galaksia row found for {cfg['team']}")
+                continue
+
+            position = parse_int(row.get("Position", 0))
+            wins = parse_int(row.get("Wins", 0))
+            draws = parse_int(row.get("Draws", 0))
+            losses = parse_int(row.get("Losses", 0))
+            points = parse_int(row.get("Points", 0))
+
+            item = {
+                "team": cfg["team"],
+                "team_display": team_display_name(cfg["team"]),
+                "league_label": format_standings_league_label(cfg, pkfl_division_label),
+                "position": position,
+                "position_text": f"{ordinal_upper(position)} IN LEAGUE",
+                "record": f"{wins}-{draws}-{losses}",
+                "points": points,
+            }
+
+            items.append(item)
+
+            print(
+                f"  {cfg['team']}: "
+                f"{item['position_text']}, "
+                f"{item['record']}, "
+                f"{points} PTS"
+            )
+
+    finally:
+        driver.quit()
+        print(f"[{time.strftime('%H:%M:%S')}] Chrome closed.")
+
+    return items
+
+
+def standing_rank_colors(position):
+    try:
+        position = int(position)
+    except Exception:
+        position = 0
+
+    if position == 1:
+        return {
+            "fill": (176, 130, 38, 215),
+            "outline": (255, 205, 85, 255),
+            "glow": (255, 190, 60, 95),
+        }
+
+    if position == 2:
+        return {
+            "fill": (150, 160, 165, 215),
+            "outline": (230, 235, 240, 255),
+            "glow": (220, 230, 240, 80),
+        }
+
+    if position == 3:
+        return {
+            "fill": (150, 92, 42, 215),
+            "outline": (235, 155, 75, 255),
+            "glow": (230, 130, 60, 85),
+        }
+
+    return {
+        "fill": (40, 130, 75, 205),
+        "outline": (85, 210, 120, 255),
+        "glow": (60, 205, 95, 60),
+    }
+
+
+def draw_rank_banner(canvas, draw, box, text, position):
+    x1, y1, x2, y2 = box
+    box_w = x2 - x1
+    box_h = y2 - y1
+
+    colors = standing_rank_colors(position)
+
+    banner_w = int(box_w * 0.74)
+    banner_h = int(box_h * 0.22)
+
+    cx = int((x1 + x2) / 2)
+    cy = int(y1 + box_h * 0.56)
+
+    bx1 = int(cx - banner_w / 2)
+    by1 = int(cy - banner_h / 2)
+    bx2 = int(cx + banner_w / 2)
+    by2 = int(cy + banner_h / 2)
+
+    tail_w = int(banner_w * 0.13)
+    notch = int(banner_h * 0.35)
+
+    glow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+
+    gd.rectangle(
+        (bx1, by1, bx2, by2),
+        fill=colors["glow"],
+    )
+
+    glow = glow.filter(ImageFilter.GaussianBlur(int(box_h * 0.055)))
+    canvas.alpha_composite(glow)
+
+    left_poly = [
+        (bx1, by1),
+        (bx1 - tail_w, by1),
+        (bx1 - tail_w + notch, cy),
+        (bx1 - tail_w, by2),
+        (bx1, by2),
+    ]
+
+    right_poly = [
+        (bx2, by1),
+        (bx2 + tail_w, by1),
+        (bx2 + tail_w - notch, cy),
+        (bx2 + tail_w, by2),
+        (bx2, by2),
+    ]
+
+    draw.polygon(left_poly, fill=colors["fill"], outline=colors["outline"])
+    draw.polygon(right_poly, fill=colors["fill"], outline=colors["outline"])
+    draw.rectangle((bx1, by1, bx2, by2), fill=colors["fill"], outline=colors["outline"], width=2)
+
+    font = fit_font_box(
+        draw,
+        text,
+        int(banner_w * 0.92),
+        int(banner_h * 0.86),
+        start_size=int(box_h * 0.175),
+        min_size=12,
+        stroke_width=2,
+    )
+
+    draw_center_in_box(
+        draw,
+        text,
+        (bx1, by1, bx2, by2),
+        font,
+        fill=WHITE,
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+
+def draw_standings_box(canvas, draw, box, item):
+    x1, y1, x2, y2 = box
+    box_w = x2 - x1
+    box_h = y2 - y1
+
+    team_text = item["team_display"].upper()
+    league_text = item["league_label"].upper()
+    pos_text = item["position_text"].upper()
+    record_text = f'{item["record"]}   {item["points"]} PTS'
+
+    team_box = (
+        x1 + int(box_w * 0.07),
+        y1 + int(box_h * 0.08),
+        x2 - int(box_w * 0.07),
+        y1 + int(box_h * 0.27),
+    )
+
+    league_box = (
+        x1 + int(box_w * 0.07),
+        y1 + int(box_h * 0.27),
+        x2 - int(box_w * 0.07),
+        y1 + int(box_h * 0.42),
+    )
+
+    record_box = (
+        x1 + int(box_w * 0.07),
+        y1 + int(box_h * 0.710),
+        x2 - int(box_w * 0.07),
+        y2 - int(box_h * 0.08),
+    )
+
+    team_font = fit_font_box(
+        draw,
+        team_text,
+        team_box[2] - team_box[0],
+        team_box[3] - team_box[1],
+        start_size=int(box_h * 0.20),
+        min_size=14,
+        stroke_width=2,
+    )
+
+    league_font = fit_font_box(
+        draw,
+        league_text,
+        league_box[2] - league_box[0],
+        league_box[3] - league_box[1],
+        start_size=int(box_h * 0.135),
+        min_size=10,
+        stroke_width=1,
+    )
+
+    record_font = fit_font_box(
+        draw,
+        record_text,
+        record_box[2] - record_box[0],
+        record_box[3] - record_box[1],
+        start_size=int(box_h * 0.175),
+        min_size=12,
+        stroke_width=2,
+    )
+
+    draw.text(
+        (team_box[0], team_box[1]),
+        team_text,
+        font=team_font,
+        fill=WHITE,
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+    draw.text(
+        (league_box[0], league_box[1]),
+        league_text,
+        font=league_font,
+        fill=(120, 230, 150, 255),
+        stroke_width=1,
+        stroke_fill=BLACK,
+    )
+
+    draw_rank_banner(
+        canvas,
+        draw,
+        box,
+        pos_text,
+        item["position"],
+    )
+
+    draw_center_in_box(
+        draw,
+        record_text,
+        record_box,
+        record_font,
+        fill=WHITE,
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+
+def draw_season_header(draw, W, H, title_text, season_label):
+    title_box = (
+        int(W * 0.045),
+        int(H * 0.045),
+        int(W * 0.955),
+        int(H * 0.160),
+    )
+
+    subtitle_box = (
+        int(W * 0.080),
+        int(H * 0.165),
+        int(W * 0.920),
+        int(H * 0.245),
+    )
+
+    subtitle_text = str(season_label).upper()
+
+    title_font = fit_font_box(
+        draw,
+        title_text,
+        title_box[2] - title_box[0],
+        title_box[3] - title_box[1],
+        int(H * 0.115),
+        min_size=32,
+        stroke_width=3,
+    )
+
+    subtitle_font = fit_font_box(
+        draw,
+        subtitle_text,
+        subtitle_box[2] - subtitle_box[0],
+        subtitle_box[3] - subtitle_box[1],
+        int(H * 0.075),
+        min_size=18,
+        stroke_width=2,
+    )
+
+    draw_center_in_box(
+        draw,
+        title_text,
+        title_box,
+        title_font,
+        fill=WHITE,
+        stroke_width=3,
+        stroke_fill=BLACK,
+    )
+
+    draw_center_in_box(
+        draw,
+        subtitle_text,
+        subtitle_box,
+        subtitle_font,
+        fill=(220, 220, 220, 255),
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+
+def draw_summary_box(canvas, draw, box, value, label, offset_x=0, offset_y=0, glow_color=None):
+    x1, y1, x2, y2 = box
+    box_w = x2 - x1
+    box_h = y2 - y1
+
+    value_text = str(value)
+    label_text = str(label).upper()
+
+    if glow_color:
+        glow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glow)
+
+        cx = int((x1 + x2) / 2 + offset_x)
+        cy = int((y1 + y2) / 2 + offset_y)
+
+        rx = int(box_w * 0.38)
+        ry = int(box_h * 0.32)
+
+        r, g, b = glow_color
+
+        gd.ellipse(
+            (cx - rx, cy - ry, cx + rx, cy + ry),
+            fill=(r, g, b, 80),
+        )
+
+        glow = glow.filter(ImageFilter.GaussianBlur(int(box_h * 0.18)))
+        canvas.alpha_composite(glow)
+
+    value_font = fit_font_box(
+        draw,
+        value_text,
+        int(box_w * 0.86),
+        int(box_h * 0.56),
+        start_size=int(box_h * 0.72),
+        min_size=24,
+        stroke_width=3,
+    )
+
+    label_font = fit_font_box(
+        draw,
+        label_text,
+        int(box_w * 0.86),
+        int(box_h * 0.30),
+        start_size=int(box_h * 0.30),
+        min_size=12,
+        stroke_width=2,
+    )
+
+    value_bbox = draw.textbbox((0, 0), value_text, font=value_font, stroke_width=3)
+    label_bbox = draw.textbbox((0, 0), label_text, font=label_font, stroke_width=2)
+
+    value_w = value_bbox[2] - value_bbox[0]
+    value_h = value_bbox[3] - value_bbox[1]
+
+    label_w = label_bbox[2] - label_bbox[0]
+    label_h = label_bbox[3] - label_bbox[1]
+
+    gap = int(box_h * 0.04)
+
+    total_h = value_h + gap + label_h
+    group_top = y1 + (box_h - total_h) / 2
+
+    value_x = x1 + box_w / 2 - value_w / 2 - value_bbox[0] + offset_x
+    value_y = group_top - value_bbox[1] + offset_y
+
+    label_x = x1 + box_w / 2 - label_w / 2 - label_bbox[0] + offset_x
+    label_y = group_top + value_h + gap - label_bbox[1] + offset_y
+
+    draw.text(
+        (value_x, value_y),
+        value_text,
+        font=value_font,
+        fill=WHITE,
+        stroke_width=3,
+        stroke_fill=BLACK,
+    )
+
+    draw.text(
+        (label_x, label_y),
+        label_text,
+        font=label_font,
+        fill=WHITE,
+        stroke_width=2,
+        stroke_fill=BLACK,
+    )
+
+
+def build_team_summary_image(background, totals, season_label, out_path):
+    canvas = background.copy().convert("RGBA")
+    W, H = canvas.size
+    draw = ImageDraw.Draw(canvas)
+
+    draw_season_header(
+        draw=draw,
+        W=W,
+        H=H,
+        title_text="SEASON SUMMARY",
+        season_label=season_label,
+    )
+
+    boxes = [
+        (int(W * 0.100), int(H * 0.305), int(W * 0.480), int(H * 0.455)),
+        (int(W * 0.520), int(H * 0.305), int(W * 0.900), int(H * 0.455)),
+        (int(W * 0.100), int(H * 0.480), int(W * 0.480), int(H * 0.630)),
+        (int(W * 0.520), int(H * 0.480), int(W * 0.900), int(H * 0.630)),
+        (int(W * 0.100), int(H * 0.655), int(W * 0.480), int(H * 0.805)),
+        (int(W * 0.520), int(H * 0.655), int(W * 0.900), int(H * 0.805)),
+    ]
+
+    if isinstance(totals, list):
+        items = totals
+    else:
+        items = [
+            (totals["matches"], "MATCHES"),
+            (totals["wins"], "WINS"),
+            (totals["draws"], "DRAWS"),
+            (totals["losses"], "LOSSES"),
+            (totals["goals_scored"], "GOALS SCORED"),
+            (totals["goals_conceded"], "GOALS CONCEDED"),
+        ]
+
+    offsets = [
+        (0, -int(H * 0.010)),
+        (int(W * 0.020), -int(H * 0.010)),
+        (0, 0),
+        (int(W * 0.020), 0),
+        (0, int(H * 0.010)),
+        (int(W * 0.020), int(H * 0.010)),
+    ]
+
+    for box, item, offset in zip(boxes, items, offsets):
+        value, label = item
+        offset_x, offset_y = offset
+        glow_color = None
+
+        if str(label).upper() == "YELLOW CARDS":
+            glow_color = (255, 220, 0)
+        elif str(label).upper() == "RED CARDS":
+            glow_color = (255, 40, 40)
+
+        draw_summary_box(
+            canvas,
+            draw,
+            box,
+            value,
+            label,
+            offset_x=offset_x,
+            offset_y=offset_y,
+            glow_color=glow_color,
+        )
+
+    canvas.convert("RGB").save(out_path, "PNG", quality=95)
+
+
+def build_season_standings_image(background, standings_items, season_label, out_path):
+    canvas = background.copy().convert("RGBA")
+    W, H = canvas.size
+    draw = ImageDraw.Draw(canvas)
+
+    draw_season_header(
+        draw=draw,
+        W=W,
+        H=H,
+        title_text="SEASON STANDINGS",
+        season_label=season_label,
+    )
+
+    box_by_team = {
+        "6A": (int(W * 0.080), int(H * 0.296), int(W * 0.483), int(H * 0.447)),
+        "6B": (int(W * 0.527), int(H * 0.296), int(W * 0.930), int(H * 0.447)),
+        "6C": (int(W * 0.080), int(H * 0.479), int(W * 0.483), int(H * 0.630)),
+        "6D": (int(W * 0.527), int(H * 0.479), int(W * 0.930), int(H * 0.630)),
+        "VETs": (int(W * 0.302), int(H * 0.665), int(W * 0.707), int(H * 0.816)),
+    }
+
+    by_team = {item["team"]: item for item in standings_items}
+
+    for team in ("6A", "6B", "6C", "6D", "VETs"):
+        if team not in by_team:
+            continue
+
+        draw_standings_box(
+            canvas,
+            draw,
+            box_by_team[team],
+            by_team[team],
+        )
+
+    canvas.convert("RGB").save(out_path, "PNG", quality=95)
+
+
+def build_team_summary_caption(season_info):
+    return (
+        f"⚫⚪🟢 Galaksia Praha 23 — Season Summary\n"
+        f"📊 6-a-side Season Summary — {season_info['label']}\n\n"
+        f"A look back at the full 6-a-side season across our teams.\n\n"
+        f"Matches, results, goals, discipline, and final standings — all part of the journey.\n\n"
+        f"Win as One Team\n"
+        f"⚫⚪🟢 Galaksia Praha 23\n\n"
+        f"#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball "
+        f"#SeasonSummary #TeamStats #LeagueStandings #WinAsOneTeam"
+    )
+
+
+def generate_team_summary_manifest(client, drive, season_info):
+    summary_background = load_drive_image(
+        drive,
+        TOP_STATS_ASSETS_FOLDER_ID,
+        TEAM_SUMMARY_BACKGROUND_FILE_NAME,
+    )
+
+    standings_background = load_drive_image(
+        drive,
+        TOP_STATS_ASSETS_FOLDER_ID,
+        TEAM_STANDINGS_BACKGROUND_FILE_NAME,
+    )
+
+    season_label = f"{season_info['label']} Season"
+
+    totals = collect_team_summary_stats()
+
+    print("\nTeam summary totals:")
+    print(totals)
+
+    out_1 = os.path.join(OUTPUT_DIR, "team_season_summary.png")
+    out_2 = os.path.join(OUTPUT_DIR, "team_season_summary_2.png")
+    out_3 = os.path.join(OUTPUT_DIR, "team_season_standings.png")
+
+    build_team_summary_image(
+        background=summary_background,
+        totals=totals,
+        season_label=season_label,
+        out_path=out_1,
+    )
+
+    story_1 = make_story_version(out_1)
+
+    second_items = build_second_summary_items(
+        client=client,
+        season_info=season_info,
+        team_totals=totals,
+    )
+
+    build_team_summary_image(
+        background=summary_background,
+        totals=second_items,
+        season_label=season_label,
+        out_path=out_2,
+    )
+
+    story_2 = make_story_version(out_2)
+
+    standings_items = collect_season_standings_items()
+
+    build_season_standings_image(
+        background=standings_background,
+        standings_items=standings_items,
+        season_label=season_label,
+        out_path=out_3,
+    )
+
+    story_3 = make_story_version(out_3)
+
+    items = [
+        {
+            "rank": "",
+            "player": "Season Summary",
+            "value": "",
+            "flag_emoji": "",
+            "instagram": "",
+            "group_label": "Season Summary",
+            "path": out_1,
+            "story_path": story_1,
+        },
+        {
+            "rank": "",
+            "player": "Season Summary",
+            "value": "",
+            "flag_emoji": "",
+            "instagram": "",
+            "group_label": "Season Summary",
+            "path": out_2,
+            "story_path": story_2,
+        },
+        {
+            "rank": "",
+            "player": "Season Standings",
+            "value": "",
+            "flag_emoji": "",
+            "instagram": "",
+            "group_label": "Season Summary",
+            "path": out_3,
+            "story_path": story_3,
+        },
+    ]
+
+    return [
+        {
+            "group_key": "team_summary",
+            "group_label": "Season Summary",
+            "stat_title": "Season Summary",
+            "source_title": "SEASON SUMMARY",
+            "caption": build_team_summary_caption(season_info),
+            "items": items,
+        }
+    ]
 
 # ============================================================
 # TEAM OF THE SEASON IMAGE GENERATION
@@ -3243,6 +4470,19 @@ def generate_due_top_stats():
                 "caption_title": "Team of the Season",
                 "delay": TOTS_DELAY,
             }
+
+        elif _norm(APP_TEST_STAT) in (
+            _norm("SEASON SUMMARY"),
+            _norm("TEAM SUMMARY"),
+            _norm("SEASON STANDINGS"),
+        ):
+            stat_cfg = {
+                "kind": "team_summary",
+                "title": "SEASON SUMMARY",
+                "source_title": "SEASON SUMMARY",
+                "caption_title": "Season Summary",
+                "delay": TEAM_SUMMARY_DELAY,
+            }
         else:
             for cfg in STAT_CONFIGS:
                 if _norm(cfg["source_title"]) == _norm(APP_TEST_STAT) or _norm(cfg["title"]) == _norm(APP_TEST_STAT):
@@ -3264,6 +4504,17 @@ def generate_due_top_stats():
         print(f"Due today: Team of the Season / {season_info['label']}")
 
         manifest = generate_tots_manifest(client, drive, season_info)
+
+        with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
+            json.dump(manifest, f, ensure_ascii=False, indent=2)
+
+        print(f"Generation complete. Groups ready: {len(manifest)}")
+        return
+
+    if stat_cfg.get("kind") == "team_summary":
+        print(f"Due today: Season Summary / {season_info['label']}")
+
+        manifest = generate_team_summary_manifest(client, drive, season_info)
 
         with open(MANIFEST_FILE, "w", encoding="utf-8") as f:
             json.dump(manifest, f, ensure_ascii=False, indent=2)
