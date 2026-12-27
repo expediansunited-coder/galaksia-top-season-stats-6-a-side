@@ -1,158 +1,40 @@
 [
   {
-    "group_key": "team_of_the_season",
-    "group_label": "Team of the Season",
-    "stat_title": "Team of the Season",
-    "source_title": "TEAM OF THE SEASON",
-    "caption": "⚫⚪🟢 Galaksia Praha 23 — Season Awards\n🏆 6-a-side Team of the Season — Fall 2026\n\n🏆 Team of the Season\n🇺🇦 Oleksandr Vovchuk @vovchuk.sasha\n🇬🇲 Sheikh Omar Bah\n🇸🇰 Erik Čech @cech_erik\n🇺🇦 Roman Zaiats @roman.zaiats\n🇺🇸 Riley Varner\n🇺🇦 Jurij Vovčuk @yuriy_vovchuk\n\n🏆 Team of the Season C/D\n🇺🇸 Nicholas Smith @nicholassmith6244\nMalik Catovic @jacinaj59\n🇨🇿 Jan Fišer @johnycrisengineer\n🇬🇧 Jacob Turner\n🇧🇬 Todor Petkov @pism.eneca\n🇺🇦 Ihor Dekhtiar @idekhtyar\n\nCongratulations to everyone selected.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #TeamOfTheSeason #SeasonAwards #WinAsOneTeam",
+    "group_key": "team_summary",
+    "group_label": "Season Summary",
+    "stat_title": "Season Summary",
+    "source_title": "SEASON SUMMARY",
+    "caption": "⚫⚪🟢 Galaksia Praha 23 — Season Summary\n📊 6-a-side Season Summary — Fall 2026\n\nA look back at the full 6-a-side season across our teams.\n\nMatches, results, goals, discipline, and final standings — all part of the journey.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #SeasonSummary #TeamStats #LeagueStandings #WinAsOneTeam",
     "items": [
       {
         "rank": "",
-        "player": "Team of the Season",
+        "player": "Season Summary",
         "value": "",
         "flag_emoji": "",
         "instagram": "",
-        "group_label": "Team of the Season",
-        "path": "output/tots_6aside.png",
-        "story_path": "output/tots_6aside_story.png"
+        "group_label": "Season Summary",
+        "path": "output/team_season_summary.png",
+        "story_path": "output/team_season_summary_story.png"
       },
       {
         "rank": "",
-        "player": "Team of the Season C/D",
+        "player": "Season Summary",
         "value": "",
         "flag_emoji": "",
         "instagram": "",
-        "group_label": "Team of the Season C/D",
-        "path": "output/tots_6aside_cd.png",
-        "story_path": "output/tots_6aside_cd_story.png"
-      }
-    ]
-  },
-  {
-    "group_key": "season_awards",
-    "group_label": "Season Awards",
-    "stat_title": "Season Awards",
-    "source_title": "SEASON AWARDS",
-    "caption": "⚫⚪🟢 Galaksia Praha 23 — Season Awards\n🏅 6-a-side Season Awards — Fall 2026\n\nPlayer of the Season — 🇺🇦 Jurij Vovčuk @yuriy_vovchuk\nBest Goalkeeper — 🇺🇦 Jurij Vovčuk @yuriy_vovchuk\nPlayer of the Season B team — 🇸🇰 Erik Čech @cech_erik\nPlayer of the Season C team — 🇺🇸 Nicholas Smith @nicholassmith6244\nPlayer of the Season D team — Malik Catovic @jacinaj59\nBoost Award A team — 🇬🇧 Philip Stewart\nBoost Award B team — 🇵🇹 Sergio Costa @sergituh\nBoost Award C team — 🇬🇧 Jacob Turner\nBoost Award D team — 🇿🇦 Jason Viljoen @thesoulofashoe_\n\nCongratulations to everyone selected.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #SeasonAwards #WinAsOneTeam",
-    "items": [
-      {
-        "rank": "",
-        "player": "Jurij Vovčuk",
-        "value": "Player of the Season",
-        "flag_emoji": "🇺🇦",
-        "instagram": "yuriy_vovchuk",
-        "group_label": "Season Awards",
-        "path": "output/season_award_1_Player_of_the_Season_Jurij_Vov_uk.png",
-        "story_path": "output/season_award_1_Player_of_the_Season_Jurij_Vov_uk_story.png"
+        "group_label": "Season Summary",
+        "path": "output/team_season_summary_2.png",
+        "story_path": "output/team_season_summary_2_story.png"
       },
       {
         "rank": "",
-        "player": "Jurij Vovčuk",
-        "value": "Best Goalkeeper",
-        "flag_emoji": "🇺🇦",
-        "instagram": "yuriy_vovchuk",
-        "group_label": "Season Awards",
-        "path": "output/season_award_2_Best_Goalkeeper_Jurij_Vov_uk.png",
-        "story_path": "output/season_award_2_Best_Goalkeeper_Jurij_Vov_uk_story.png"
-      },
-      {
-        "rank": "",
-        "player": "Erik Čech",
-        "value": "Player of the Season B team",
-        "flag_emoji": "🇸🇰",
-        "instagram": "cech_erik",
-        "group_label": "Season Awards",
-        "path": "output/season_award_3_Player_of_the_Season_B_team_Erik_ech.png",
-        "story_path": "output/season_award_3_Player_of_the_Season_B_team_Erik_ech_story.png"
-      },
-      {
-        "rank": "",
-        "player": "Nicholas Smith",
-        "value": "Player of the Season C team",
-        "flag_emoji": "🇺🇸",
-        "instagram": "nicholassmith6244",
-        "group_label": "Season Awards",
-        "path": "output/season_award_4_Player_of_the_Season_C_team_Nicholas_Smith.png",
-        "story_path": "output/season_award_4_Player_of_the_Season_C_team_Nicholas_Smith_story.png"
-      },
-      {
-        "rank": "",
-        "player": "Malik Catovic",
-        "value": "Player of the Season D team",
+        "player": "Season Standings",
+        "value": "",
         "flag_emoji": "",
-        "instagram": "jacinaj59",
-        "group_label": "Season Awards",
-        "path": "output/season_award_5_Player_of_the_Season_D_team_Malik_Catovic.png",
-        "story_path": "output/season_award_5_Player_of_the_Season_D_team_Malik_Catovic_story.png"
-      },
-      {
-        "rank": "",
-        "player": "Philip Stewart",
-        "value": "Boost Award A team",
-        "flag_emoji": "🇬🇧",
         "instagram": "",
-        "group_label": "Season Awards",
-        "path": "output/season_award_7_Boost_Award_A_team_Philip_Stewart.png",
-        "story_path": "output/season_award_7_Boost_Award_A_team_Philip_Stewart_story.png"
-      },
-      {
-        "rank": "",
-        "player": "Sergio Costa",
-        "value": "Boost Award B team",
-        "flag_emoji": "🇵🇹",
-        "instagram": "sergituh",
-        "group_label": "Season Awards",
-        "path": "output/season_award_8_Boost_Award_B_team_Sergio_Costa.png",
-        "story_path": "output/season_award_8_Boost_Award_B_team_Sergio_Costa_story.png"
-      },
-      {
-        "rank": "",
-        "player": "Jacob Turner",
-        "value": "Boost Award C team",
-        "flag_emoji": "🇬🇧",
-        "instagram": "",
-        "group_label": "Season Awards",
-        "path": "output/season_award_9_Boost_Award_C_team_Jacob_Turner.png",
-        "story_path": "output/season_award_9_Boost_Award_C_team_Jacob_Turner_story.png"
-      },
-      {
-        "rank": "",
-        "player": "Jason Viljoen",
-        "value": "Boost Award D team",
-        "flag_emoji": "🇿🇦",
-        "instagram": "thesoulofashoe_",
-        "group_label": "Season Awards",
-        "path": "output/season_award_10_Boost_Award_D_team_Jason_Viljoen.png",
-        "story_path": "output/season_award_10_Boost_Award_D_team_Jason_Viljoen_story.png"
-      }
-    ]
-  },
-  {
-    "group_key": "vets_season_awards",
-    "group_label": "VETs Season Awards",
-    "stat_title": "VETs Season Awards",
-    "source_title": "VETS SEASON AWARDS",
-    "caption": "⚫⚪🟢 Galaksia Praha 23 — Season Awards\n🏅 VETs Season Awards — Fall 2026\n\nPlayer of the Season VETs — 🇺🇦 Oleksandr Rodin @rodin.as\nBoost Award VETs — 🇦🇱 Detin Jani @detin.jani\n\nCongratulations to everyone selected.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #SeasonAwards #WinAsOneTeam",
-    "items": [
-      {
-        "rank": "",
-        "player": "Oleksandr Rodin",
-        "value": "Player of the Season VETs",
-        "flag_emoji": "🇺🇦",
-        "instagram": "rodin.as",
-        "group_label": "VETs Season Awards",
-        "path": "output/season_award_vets_6_Player_of_the_Season_VETs_Oleksandr_Rodin.png",
-        "story_path": "output/season_award_vets_6_Player_of_the_Season_VETs_Oleksandr_Rodin_story.png"
-      },
-      {
-        "rank": "",
-        "player": "Detin Jani",
-        "value": "Boost Award VETs",
-        "flag_emoji": "🇦🇱",
-        "instagram": "detin.jani",
-        "group_label": "VETs Season Awards",
-        "path": "output/season_award_vets_11_Boost_Award_VETs_Detin_Jani.png",
-        "story_path": "output/season_award_vets_11_Boost_Award_VETs_Detin_Jani_story.png"
+        "group_label": "Season Summary",
+        "path": "output/team_season_standings.png",
+        "story_path": "output/team_season_standings_story.png"
       }
     ]
   }
