@@ -84,8 +84,9 @@ PLAYER_PHOTOS_ROOT_FOLDER_ID = "1xyUCnKlA_AQUU2g99y8D4jb2Yr4MOd1s"
 FLAGS_FOLDER_ID = "1a86OhVTr1hr93ri2w67o7-nGZishLLS2"
 
 TOP_STATS_ASSETS_FOLDER_ID = "1D9K5oyb57xp-AELwoD1w1i8TMKjGdAyz"
-BACKGROUND_FILE_NAME = "6-a-side.jpeg"
-FRAME_FILE_NAME = "6-a-side frame.png"
+LOGOS_FOLDER_ID = "19NNyf1trl1LoA7Tth7PFMbRAv65oXeeR"
+BACKGROUND_FILE_NAME = "6-a-side team.png"
+BACKGROUND_RANKINGS_FILE_NAME = "6-a-side rankings.png"
 
 TEAM_SUMMARY_BACKGROUND_FILE_NAME = "6-a-side team.png"
 TEAM_STANDINGS_BACKGROUND_FILE_NAME = "6-a-side rankings.png"
@@ -200,7 +201,7 @@ STAT_CONFIGS = [
 ]
 
 TOTS_DELAY = FIRST_STAT_DELAY + 9
-TEAM_SUMMARY_DELAY = FIRST_STAT_DELAY + 10
+TEAM_SUMMARY_DELAY = FIRST_STAT_DELAY - 1
 COACH_STATS_DELAY = FIRST_STAT_DELAY + 11
 
 TOTS_TEAM_SOURCES = [
@@ -452,6 +453,64 @@ def load_drive_image(drive, folder_id, file_name):
     img = ImageOps.exif_transpose(img)
     img.load()
     return img.convert("RGBA")
+
+def find_league_logo_file(logo_files, logo_label):
+    target = _norm(logo_label)
+
+    for f in logo_files:
+        stem = os.path.splitext(f["name"])[0]
+
+        if _norm(stem) == target:
+            return f
+
+    for f in logo_files:
+        stem = os.path.splitext(f["name"])[0]
+
+        if target in _norm(stem):
+            return f
+
+    return None
+
+
+def load_league_logo(drive, logo_files, league_label):
+    logo_file = find_league_logo_file(logo_files, league_label)
+
+    if not logo_file:
+        print(f"  Warning: no league logo found for '{league_label}'")
+        return None
+
+    try:
+        raw = download_file_bytes(drive, logo_file["id"])
+        img = Image.open(io.BytesIO(raw))
+        img = ImageOps.exif_transpose(img)
+        img.load()
+        return img.convert("RGBA")
+    except Exception as e:
+        print(f"  Warning: could not load league logo '{logo_file['name']}': {e}")
+        return None
+
+
+def paste_logo_inside_box(base, logo, box):
+    if logo is None:
+        return
+
+    x1, y1, x2, y2 = box
+    box_w = x2 - x1
+    box_h = y2 - y1
+
+    max_w = int(box_w * 0.18)
+    max_h = int(box_h * 0.30)
+
+    logo = logo.copy()
+    logo.thumbnail((max_w, max_h), Image.LANCZOS)
+
+    cx = x2 - int(box_w * 0.115)
+    cy = y1 + int(box_h * 0.245)
+
+    px = int(cx - logo.width / 2)
+    py = int(cy - logo.height / 2)
+
+    base.alpha_composite(logo, (px, py))
 
 _NATIONALITY_ROWS_CACHE = None
 _FLAG_IMAGE_CACHE = {}
@@ -2538,6 +2597,9 @@ def team_display_name(team):
     }.get(team, team.upper())
 
 
+def league_logo_label(cfg):
+    return str(cfg.get("logo_label") or cfg.get("source") or "").strip().upper()
+
 def format_standings_league_label(cfg, pkfl_division_label=""):
     team = cfg.get("team", "")
     source = cfg.get("source", "")
@@ -2604,6 +2666,7 @@ def collect_season_standings_items():
                 "team": cfg["team"],
                 "team_display": team_display_name(cfg["team"]),
                 "league_label": format_standings_league_label(cfg, pkfl_division_label),
+                "logo_label": league_logo_label(cfg),
                 "position": position,
                 "position_text": f"{ordinal_upper(position)} IN LEAGUE",
                 "record": f"{wins}-{draws}-{losses}",
@@ -2743,17 +2806,21 @@ def draw_standings_box(canvas, draw, box, item):
     pos_text = item["position_text"].upper()
     record_text = f'{item["record"]}   {item["points"]} PTS'
 
+    has_logo = item.get("league_logo") is not None
+
+    right_text_pad = 0.25 if has_logo else 0.07
+    
     team_box = (
         x1 + int(box_w * 0.07),
         y1 + int(box_h * 0.08),
-        x2 - int(box_w * 0.07),
+        x2 - int(box_w * right_text_pad),
         y1 + int(box_h * 0.27),
     )
-
+    
     league_box = (
         x1 + int(box_w * 0.07),
         y1 + int(box_h * 0.27),
-        x2 - int(box_w * 0.07),
+        x2 - int(box_w * right_text_pad),
         y1 + int(box_h * 0.42),
     )
 
@@ -2811,7 +2878,13 @@ def draw_standings_box(canvas, draw, box, item):
         stroke_width=1,
         stroke_fill=BLACK,
     )
-
+    
+    paste_logo_inside_box(
+        canvas,
+        item.get("league_logo"),
+        box,
+    )
+    
     draw_rank_banner(
         canvas,
         draw,
@@ -3043,7 +3116,7 @@ def build_team_summary_image(background, totals, season_label, out_path):
     canvas.convert("RGB").save(out_path, "PNG", quality=95)
 
 
-def build_season_standings_image(background, standings_items, season_label, out_path):
+def build_season_standings_image(background, standings_items, season_label, out_path, league_logos):
     canvas = background.copy().convert("RGBA")
     W, H = canvas.size
     draw = ImageDraw.Draw(canvas)
@@ -3065,6 +3138,9 @@ def build_season_standings_image(background, standings_items, season_label, out_
     }
 
     by_team = {item["team"]: item for item in standings_items}
+
+    for item in standings_items:
+        item["league_logo"] = league_logos.get(item.get("logo_label"))
 
     for team in ("6A", "6B", "6C", "6D", "VETs"):
         if team not in by_team:
@@ -3143,11 +3219,25 @@ def generate_team_summary_manifest(client, drive, season_info):
 
     standings_items = collect_season_standings_items()
 
+    logo_files = list_folder_files(drive, LOGOS_FOLDER_ID)
+
+    needed_logo_labels = sorted({
+        item.get("logo_label")
+        for item in standings_items
+        if item.get("logo_label")
+    })
+    
+    league_logos = {
+        label: load_league_logo(drive, logo_files, label)
+        for label in needed_logo_labels
+    }
+
     build_season_standings_image(
-        background=standings_background,
+        background=rankings_background,
         standings_items=standings_items,
         season_label=season_label,
         out_path=out_3,
+        league_logos=league_logos,
     )
 
     story_3 = make_story_version(out_3)
