@@ -3245,6 +3245,16 @@ def generate_team_summary_manifest(client, drive, season_info):
     items = [
         {
             "rank": "",
+            "player": "Season Standings",
+            "value": "",
+            "flag_emoji": "",
+            "instagram": "",
+            "group_label": "Season Summary",
+            "path": out_3,
+            "story_path": story_3,
+        },
+        {
+            "rank": "",
             "player": "Season Summary",
             "value": "",
             "flag_emoji": "",
@@ -3262,16 +3272,6 @@ def generate_team_summary_manifest(client, drive, season_info):
             "group_label": "Season Summary",
             "path": out_2,
             "story_path": story_2,
-        },
-        {
-            "rank": "",
-            "player": "Season Standings",
-            "value": "",
-            "flag_emoji": "",
-            "instagram": "",
-            "group_label": "Season Summary",
-            "path": out_3,
-            "story_path": story_3,
         },
     ]
 
