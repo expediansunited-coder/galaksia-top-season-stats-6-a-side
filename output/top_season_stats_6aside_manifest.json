@@ -1,226 +1,10 @@
 [
   {
-    "group_key": "coach_all_time",
-    "group_label": "All-Time Coach Stats",
-    "stat_title": "All-Time Coach Stats",
-    "source_title": "COACH STATS",
-    "caption": "⚫⚪🟢 Coaching Stats Tops — All-Time Coach Stats\n🏆 Coaches — Fall 2026\n\n🇩🇰 #1 Tobias Christensen — 37 MATCHES COACHED @tobias.ibsen\n🇳🇮 #2 Franklin Garcia — 33 MATCHES COACHED @franklingarcia3601\n#3 Tarek Farawati — 31 MATCHES COACHED @tarekfarawati\n🇩🇰 #1 Tobias Christensen — 76.0% MATCHES COACHED @tobias.ibsen\n🇮🇪 #2 Brian Moynihan — 73.0% MATCHES COACHED\n🇵🇹 #3 Pedro Alves — 73.0% MATCHES COACHED @pedroalvestm\n🇩🇰 #1 Tobias Christensen — 28 MATCHES WON @tobias.ibsen\n🇳🇮 #2 Franklin Garcia — 18 MATCHES WON @franklingarcia3601\n#3 Tarek Farawati — 18 MATCHES WON @tarekfarawati\n\n👏 Congratulations to everyone included in this coaching ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #CoachStats #Coaching #TeamStats #WinAsOneTeam",
-    "items": [
-      {
-        "rank": "1",
-        "player": "Tobias Christensen",
-        "value": "37",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "🇩🇰",
-        "instagram": "tobias.ibsen",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_COACHED_1_Tobias_Christensen.png",
-        "story_path": "output/coach_all_time_MATCHES_COACHED_1_Tobias_Christensen_story.png"
-      },
-      {
-        "rank": "2",
-        "player": "Franklin Garcia",
-        "value": "33",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "🇳🇮",
-        "instagram": "franklingarcia3601",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_COACHED_2_Franklin_Garcia.png",
-        "story_path": "output/coach_all_time_MATCHES_COACHED_2_Franklin_Garcia_story.png"
-      },
-      {
-        "rank": "3",
-        "player": "Tarek Farawati",
-        "value": "31",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "",
-        "instagram": "tarekfarawati",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_COACHED_3_Tarek_Farawati.png",
-        "story_path": "output/coach_all_time_MATCHES_COACHED_3_Tarek_Farawati_story.png"
-      },
-      {
-        "rank": "1",
-        "player": "Tobias Christensen",
-        "value": "76.0%",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "🇩🇰",
-        "instagram": "tobias.ibsen",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_COACHED_1_Tobias_Christensen.png",
-        "story_path": "output/coach_all_time_MATCHES_COACHED_1_Tobias_Christensen_story.png"
-      },
-      {
-        "rank": "2",
-        "player": "Brian Moynihan",
-        "value": "73.0%",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "🇮🇪",
-        "instagram": "",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_COACHED_2_Brian_Moynihan.png",
-        "story_path": "output/coach_all_time_MATCHES_COACHED_2_Brian_Moynihan_story.png"
-      },
-      {
-        "rank": "3",
-        "player": "Pedro Alves",
-        "value": "73.0%",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "🇵🇹",
-        "instagram": "pedroalvestm",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_COACHED_3_Pedro_Alves.png",
-        "story_path": "output/coach_all_time_MATCHES_COACHED_3_Pedro_Alves_story.png"
-      },
-      {
-        "rank": "1",
-        "player": "Tobias Christensen",
-        "value": "28",
-        "value_suffix": "MATCHES WON",
-        "flag_emoji": "🇩🇰",
-        "instagram": "tobias.ibsen",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_WON_1_Tobias_Christensen.png",
-        "story_path": "output/coach_all_time_MATCHES_WON_1_Tobias_Christensen_story.png"
-      },
-      {
-        "rank": "2",
-        "player": "Franklin Garcia",
-        "value": "18",
-        "value_suffix": "MATCHES WON",
-        "flag_emoji": "🇳🇮",
-        "instagram": "franklingarcia3601",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_WON_2_Franklin_Garcia.png",
-        "story_path": "output/coach_all_time_MATCHES_WON_2_Franklin_Garcia_story.png"
-      },
-      {
-        "rank": "3",
-        "player": "Tarek Farawati",
-        "value": "18",
-        "value_suffix": "MATCHES WON",
-        "flag_emoji": "",
-        "instagram": "tarekfarawati",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_MATCHES_WON_3_Tarek_Farawati.png",
-        "story_path": "output/coach_all_time_MATCHES_WON_3_Tarek_Farawati_story.png"
-      }
-    ]
-  },
-  {
-    "group_key": "coach_all_time_ppg",
-    "group_label": "All-Time Coach Points Per Game",
-    "stat_title": "All-Time Coach Points Per Game",
-    "source_title": "COACH STATS",
-    "caption": "⚫⚪🟢 Coaching Stats Tops — All-Time Coach Points Per Game\n🏆 Coaches — Fall 2026\n\n🇵🇹 #1 Pedro Alves — 2.36 POINTS PER GAME @pedroalvestm\n🇩🇰 #2 Tobias Christensen — 2.32 POINTS PER GAME @tobias.ibsen\n🇮🇪 #3 Brian Moynihan — 2.27 POINTS PER GAME\n#4 Tarek Farawati — 1.84 POINTS PER GAME @tarekfarawati\n🇪🇨 #5 Pedro Bazurto — 1.83 POINTS PER GAME @dt_pbazurto\n🇳🇮 #6 Franklin Garcia — 1.82 POINTS PER GAME @franklingarcia3601\n🇺🇦 #7 Ievgen Kozin — 1.82 POINTS PER GAME @ievgenkozin\n🇺🇬 #8 Madhav Pandit — 0.86 POINTS PER GAME @mapz2114_\n🇨🇿 #9 Sebastian Stacey — 0.56 POINTS PER GAME @seba_stacey\n\n👏 Congratulations to everyone included in this coaching ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #CoachStats #Coaching #TeamStats #WinAsOneTeam",
-    "items": [
-      {
-        "rank": "1",
-        "player": "Pedro Alves",
-        "value": "2.36",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "🇵🇹",
-        "instagram": "pedroalvestm",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_1_Pedro_Alves.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_1_Pedro_Alves_story.png"
-      },
-      {
-        "rank": "2",
-        "player": "Tobias Christensen",
-        "value": "2.32",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "🇩🇰",
-        "instagram": "tobias.ibsen",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_2_Tobias_Christensen.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_2_Tobias_Christensen_story.png"
-      },
-      {
-        "rank": "3",
-        "player": "Brian Moynihan",
-        "value": "2.27",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "🇮🇪",
-        "instagram": "",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_3_Brian_Moynihan.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_3_Brian_Moynihan_story.png"
-      },
-      {
-        "rank": "4",
-        "player": "Tarek Farawati",
-        "value": "1.84",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "",
-        "instagram": "tarekfarawati",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_4_Tarek_Farawati.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_4_Tarek_Farawati_story.png"
-      },
-      {
-        "rank": "5",
-        "player": "Pedro Bazurto",
-        "value": "1.83",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "🇪🇨",
-        "instagram": "dt_pbazurto",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_5_Pedro_Bazurto.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_5_Pedro_Bazurto_story.png"
-      },
-      {
-        "rank": "6",
-        "player": "Franklin Garcia",
-        "value": "1.82",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "🇳🇮",
-        "instagram": "franklingarcia3601",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_6_Franklin_Garcia.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_6_Franklin_Garcia_story.png"
-      },
-      {
-        "rank": "7",
-        "player": "Ievgen Kozin",
-        "value": "1.82",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "🇺🇦",
-        "instagram": "ievgenkozin",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_7_Ievgen_Kozin.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_7_Ievgen_Kozin_story.png"
-      },
-      {
-        "rank": "8",
-        "player": "Madhav Pandit",
-        "value": "0.86",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "🇺🇬",
-        "instagram": "mapz2114_",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_8_Madhav_Pandit.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_8_Madhav_Pandit_story.png"
-      },
-      {
-        "rank": "9",
-        "player": "Sebastian Stacey",
-        "value": "0.56",
-        "value_suffix": "POINTS PER GAME",
-        "flag_emoji": "🇨🇿",
-        "instagram": "seba_stacey",
-        "group_label": "Coach Stats",
-        "path": "output/coach_all_time_ppg_POINTS_PER_GAME_9_Sebastian_Stacey.png",
-        "story_path": "output/coach_all_time_ppg_POINTS_PER_GAME_9_Sebastian_Stacey_story.png"
-      }
-    ]
-  },
-  {
     "group_key": "coach_current_matches_coached",
     "group_label": "Current Season Coaches — Most Matches Coached",
     "stat_title": "Current Season Coaches — Most Matches Coached",
     "source_title": "COACH STATS",
-    "caption": "⚫⚪🟢 Coaching Stats Tops — Current Season Coaches — Most Matches Coached\n🏆 Coaches — Fall 2026\n\n#1 Tarek Farawati — 11 MATCHES COACHED @tarekfarawati\n🇺🇦 #2 Ivan Lukianets — 10 MATCHES COACHED @lknts\n🇨🇿 #3 Sebastian Stacey — 9 MATCHES COACHED @seba_stacey\n🇩🇰 #4 Tobias Christensen — 9 MATCHES COACHED @tobias.ibsen\n🇺🇬 #5 Madhav Pandit — 3 MATCHES COACHED @mapz2114_\n🇵🇹 #6 Sergio Costa — 1 MATCHES COACHED @sergituh\n🇩🇰 #1 Tobias Christensen — 89.0% MATCHES COACHED @tobias.ibsen\n#2 Tarek Farawati — 73.0% MATCHES COACHED @tarekfarawati\n🇺🇦 #3 Ivan Lukianets — 40.0% MATCHES COACHED @lknts\n🇨🇿 #4 Sebastian Stacey — 11.0% MATCHES COACHED @seba_stacey\n\n👏 Congratulations to everyone included in this coaching ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #CoachStats #Coaching #TeamStats #WinAsOneTeam",
+    "caption": "⚫⚪🟢 Coaching Stats Tops — Current Season Coaches — Most Matches Coached\n🏆 Coaches — Fall 2026\n\n#1 Tarek Farawati — 11 MATCHES COACHED @tarekfarawati\n🇺🇦 #2 Ivan Lukianets — 10 MATCHES COACHED @lknts\n🇨🇿 #3 Sebastian Stacey — 9 MATCHES COACHED @seba_stacey\n🇩🇰 #4 Tobias Christensen — 9 MATCHES COACHED @tobias.ibsen\n🇺🇬 #5 Madhav Pandit — 3 MATCHES COACHED @mapz2114_\n🇵🇹 #6 Sergio Costa — 1 MATCHES COACHED @sergituh\n\n👏 Congratulations to everyone included in this coaching ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #CoachStats #Coaching #TeamStats #WinAsOneTeam",
     "items": [
       {
         "rank": "1",
@@ -287,50 +71,6 @@
         "group_label": "Coach Stats",
         "path": "output/coach_current_MATCHES_COACHED_6_Sergio_Costa.png",
         "story_path": "output/coach_current_MATCHES_COACHED_6_Sergio_Costa_story.png"
-      },
-      {
-        "rank": "1",
-        "player": "Tobias Christensen",
-        "value": "89.0%",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "🇩🇰",
-        "instagram": "tobias.ibsen",
-        "group_label": "Coach Stats",
-        "path": "output/coach_current_MATCHES_COACHED_1_Tobias_Christensen.png",
-        "story_path": "output/coach_current_MATCHES_COACHED_1_Tobias_Christensen_story.png"
-      },
-      {
-        "rank": "2",
-        "player": "Tarek Farawati",
-        "value": "73.0%",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "",
-        "instagram": "tarekfarawati",
-        "group_label": "Coach Stats",
-        "path": "output/coach_current_MATCHES_COACHED_2_Tarek_Farawati.png",
-        "story_path": "output/coach_current_MATCHES_COACHED_2_Tarek_Farawati_story.png"
-      },
-      {
-        "rank": "3",
-        "player": "Ivan Lukianets",
-        "value": "40.0%",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "🇺🇦",
-        "instagram": "lknts",
-        "group_label": "Coach Stats",
-        "path": "output/coach_current_MATCHES_COACHED_3_Ivan_Lukianets.png",
-        "story_path": "output/coach_current_MATCHES_COACHED_3_Ivan_Lukianets_story.png"
-      },
-      {
-        "rank": "4",
-        "player": "Sebastian Stacey",
-        "value": "11.0%",
-        "value_suffix": "MATCHES COACHED",
-        "flag_emoji": "🇨🇿",
-        "instagram": "seba_stacey",
-        "group_label": "Coach Stats",
-        "path": "output/coach_current_MATCHES_COACHED_4_Sebastian_Stacey.png",
-        "story_path": "output/coach_current_MATCHES_COACHED_4_Sebastian_Stacey_story.png"
       }
     ]
   },
@@ -384,6 +124,114 @@
         "group_label": "Coach Stats",
         "path": "output/coach_current_POINTS_PER_GAME_4_Sebastian_Stacey.png",
         "story_path": "output/coach_current_POINTS_PER_GAME_4_Sebastian_Stacey_story.png"
+      }
+    ]
+  },
+  {
+    "group_key": "coach_all_time",
+    "group_label": "All-Time Coach Stats",
+    "stat_title": "All-Time Coach Stats",
+    "source_title": "COACH STATS",
+    "caption": "⚫⚪🟢 Coaching Stats Tops — All-Time Coach Stats\n🏆 Coaches — All Time\n\n🇩🇰 #1 Tobias Christensen — 37 MATCHES COACHED @tobias.ibsen\n🇳🇮 #2 Franklin Garcia — 33 MATCHES COACHED @franklingarcia3601\n#3 Tarek Farawati — 31 MATCHES COACHED @tarekfarawati\n🇩🇰 #1 Tobias Christensen — 28 MATCHES WON @tobias.ibsen\n🇳🇮 #2 Franklin Garcia — 18 MATCHES WON @franklingarcia3601\n#3 Tarek Farawati — 18 MATCHES WON @tarekfarawati\n🇵🇹 #1 Pedro Alves — 2.36 POINTS PER GAME @pedroalvestm\n🇩🇰 #2 Tobias Christensen — 2.32 POINTS PER GAME @tobias.ibsen\n🇮🇪 #3 Brian Moynihan — 2.27 POINTS PER GAME\n\n👏 Congratulations to everyone included in this coaching ranking.\n\nWin as One Team\n⚫⚪🟢 Galaksia Praha 23\n\n#GalaksiaPraha23 #GP23 #SixASide #Football #PragueFootball #CoachStats #Coaching #TeamStats #WinAsOneTeam",
+    "items": [
+      {
+        "rank": "1",
+        "player": "Tobias Christensen",
+        "value": "37",
+        "value_suffix": "MATCHES COACHED",
+        "flag_emoji": "🇩🇰",
+        "instagram": "tobias.ibsen",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_MATCHES_COACHED_1_Tobias_Christensen.png",
+        "story_path": "output/coach_all_time_MATCHES_COACHED_1_Tobias_Christensen_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Franklin Garcia",
+        "value": "33",
+        "value_suffix": "MATCHES COACHED",
+        "flag_emoji": "🇳🇮",
+        "instagram": "franklingarcia3601",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_MATCHES_COACHED_2_Franklin_Garcia.png",
+        "story_path": "output/coach_all_time_MATCHES_COACHED_2_Franklin_Garcia_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Tarek Farawati",
+        "value": "31",
+        "value_suffix": "MATCHES COACHED",
+        "flag_emoji": "",
+        "instagram": "tarekfarawati",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_MATCHES_COACHED_3_Tarek_Farawati.png",
+        "story_path": "output/coach_all_time_MATCHES_COACHED_3_Tarek_Farawati_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Tobias Christensen",
+        "value": "28",
+        "value_suffix": "MATCHES WON",
+        "flag_emoji": "🇩🇰",
+        "instagram": "tobias.ibsen",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_MATCHES_WON_1_Tobias_Christensen.png",
+        "story_path": "output/coach_all_time_MATCHES_WON_1_Tobias_Christensen_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Franklin Garcia",
+        "value": "18",
+        "value_suffix": "MATCHES WON",
+        "flag_emoji": "🇳🇮",
+        "instagram": "franklingarcia3601",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_MATCHES_WON_2_Franklin_Garcia.png",
+        "story_path": "output/coach_all_time_MATCHES_WON_2_Franklin_Garcia_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Tarek Farawati",
+        "value": "18",
+        "value_suffix": "MATCHES WON",
+        "flag_emoji": "",
+        "instagram": "tarekfarawati",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_MATCHES_WON_3_Tarek_Farawati.png",
+        "story_path": "output/coach_all_time_MATCHES_WON_3_Tarek_Farawati_story.png"
+      },
+      {
+        "rank": "1",
+        "player": "Pedro Alves",
+        "value": "2.36",
+        "value_suffix": "POINTS PER GAME",
+        "flag_emoji": "🇵🇹",
+        "instagram": "pedroalvestm",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_POINTS_PER_GAME_1_Pedro_Alves.png",
+        "story_path": "output/coach_all_time_POINTS_PER_GAME_1_Pedro_Alves_story.png"
+      },
+      {
+        "rank": "2",
+        "player": "Tobias Christensen",
+        "value": "2.32",
+        "value_suffix": "POINTS PER GAME",
+        "flag_emoji": "🇩🇰",
+        "instagram": "tobias.ibsen",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_POINTS_PER_GAME_2_Tobias_Christensen.png",
+        "story_path": "output/coach_all_time_POINTS_PER_GAME_2_Tobias_Christensen_story.png"
+      },
+      {
+        "rank": "3",
+        "player": "Brian Moynihan",
+        "value": "2.27",
+        "value_suffix": "POINTS PER GAME",
+        "flag_emoji": "🇮🇪",
+        "instagram": "",
+        "group_label": "Coach Stats",
+        "path": "output/coach_all_time_POINTS_PER_GAME_3_Brian_Moynihan.png",
+        "story_path": "output/coach_all_time_POINTS_PER_GAME_3_Brian_Moynihan_story.png"
       }
     ]
   }
