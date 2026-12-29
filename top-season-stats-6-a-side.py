@@ -202,8 +202,8 @@ STAT_CONFIGS = [
 ]
 
 TOTS_DELAY = FIRST_STAT_DELAY + 9
-TEAM_SUMMARY_DELAY = FIRST_STAT_DELAY - 1
-COACH_STATS_DELAY = FIRST_STAT_DELAY + 12
+TEAM_SUMMARY_DELAY = FIRST_STAT_DELAY - 2
+COACH_STATS_DELAY = FIRST_STAT_DELAY - 1
 
 TOTS_TEAM_SOURCES = [
     {
@@ -3881,6 +3881,18 @@ def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
     out = []
     started = False
 
+    def value_key(value):
+        s = str(value or "").strip().replace(",", ".")
+        cleaned = re.sub(r"[^\d.\-]", "", s)
+
+        if cleaned not in ("", "-", ".", "-."):
+            try:
+                return ("num", round(float(cleaned), 6))
+            except Exception:
+                pass
+
+        return ("text", _norm(s))
+
     for rr in range(r + 2, len(data)):
         row = data[rr]
 
@@ -3894,7 +3906,7 @@ def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
             continue
 
         try:
-            rank_num = int(float(rank))
+            int(float(rank))
         except Exception:
             if started:
                 break
@@ -3907,17 +3919,46 @@ def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
 
         started = True
 
-        if max_rank is not None and rank_num > max_rank:
-            continue
-
         out.append({
-            "rank": str(rank_num),
+            "rank": "",
             "coach": coach,
             "value": value,
+            "_value_key": value_key(value),
         })
 
         if top_n is not None and len(out) >= top_n:
             break
+
+    if not out:
+        return []
+
+    previous_key = None
+    current_rank = 0
+
+    for idx, item in enumerate(out):
+        if idx == 0:
+            current_rank = 1
+        elif item["_value_key"] != previous_key:
+            current_rank = idx + 1
+
+        item["rank"] = str(current_rank)
+        previous_key = item["_value_key"]
+
+    if max_rank is not None:
+        filtered = []
+        for item in out:
+            try:
+                rank_num = int(float(item["rank"]))
+            except Exception:
+                continue
+
+            if rank_num <= max_rank:
+                filtered.append(item)
+
+        out = filtered
+
+    for item in out:
+        item.pop("_value_key", None)
 
     return out
 
