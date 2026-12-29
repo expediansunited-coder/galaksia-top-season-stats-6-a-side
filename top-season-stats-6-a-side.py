@@ -87,6 +87,7 @@ TOP_STATS_ASSETS_FOLDER_ID = "1D9K5oyb57xp-AELwoD1w1i8TMKjGdAyz"
 LOGOS_FOLDER_ID = "19NNyf1trl1LoA7Tth7PFMbRAv65oXeeR"
 BACKGROUND_FILE_NAME = "6-a-side team.png"
 BACKGROUND_RANKINGS_FILE_NAME = "6-a-side rankings.png"
+FRAME_FILE_NAME = "6-a-side frame.png"
 
 TEAM_SUMMARY_BACKGROUND_FILE_NAME = "6-a-side team.png"
 TEAM_STANDINGS_BACKGROUND_FILE_NAME = "6-a-side rankings.png"
@@ -3233,7 +3234,7 @@ def generate_team_summary_manifest(client, drive, season_info):
     }
 
     build_season_standings_image(
-        background=rankings_background,
+        background=standings_background,
         standings_items=standings_items,
         season_label=season_label,
         out_path=out_3,
