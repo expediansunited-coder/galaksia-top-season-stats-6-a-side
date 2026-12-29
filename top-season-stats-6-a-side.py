@@ -669,7 +669,7 @@ def get_nationality_for_player(client, player_name):
             row_norm = normalize_fuzzy(row_name)
             row_tokens = set(row_norm.split())
 
-            if target_tokens.issubset(row_tokens):
+            if row_tokens == target_tokens:
                 candidates.append(row)
 
         if len(candidates) == 1:
@@ -677,8 +677,7 @@ def get_nationality_for_player(client, player_name):
 
         if len(candidates) > 1:
             raise RuntimeError(
-                f"Multiple Personal Info nationality matches for '{player_name}'. "
-                f"Please make the sheet name more exact."
+                f"Multiple exact-token Personal Info nationality matches for '{player_name}'."
             )
 
     return None
@@ -748,7 +747,7 @@ def get_instagram_for_player(client, player_name):
             row_norm = normalize_fuzzy(row_name)
             row_tokens = set(row_norm.split())
 
-            if target_tokens.issubset(row_tokens):
+            if row_tokens == target_tokens:
                 candidates.append(row)
 
         if len(candidates) == 1:
@@ -805,6 +804,17 @@ def get_caption_flag_emoji(client, nationality):
 
     return country_code_to_flag_emoji(code)
 
+def find_exact_flag_file(drive, parent_folder_id, nationality):
+    files = list_children(drive, parent_folder_id, only_files=True)
+    target = normalize_fuzzy(nationality)
+
+    for f in files:
+        stem = normalize_fuzzy(strip_extension(f["name"]))
+        if stem == target:
+            return f
+
+    raise RuntimeError(f'No exact flag file found for nationality "{nationality}"')
+
 def get_player_flag_image(client, drive, player_name):
     nationality = get_nationality_for_player(client, player_name)
 
@@ -816,7 +826,7 @@ def get_player_flag_image(client, drive, player_name):
     if cache_key in _FLAG_IMAGE_CACHE:
         return _FLAG_IMAGE_CACHE[cache_key].copy()
 
-    flag_file = find_file_by_stem(drive, FLAGS_FOLDER_ID, nationality)
+    flag_file = find_exact_flag_file(drive, FLAGS_FOLDER_ID, nationality)
 
     if not flag_file:
         raise RuntimeError(f"Could not find a flag file for nationality '{nationality}'")
@@ -3869,29 +3879,33 @@ def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
         return []
 
     out = []
+    started = False
 
-    # Coach blocks are laid out like:
-    # row r:     [ ... source_title ... ]
-    # row r+1:   headers (Rank | Coach Name | Value)
-    # row r+2+:  data
-    for rr in range(r + 2, min(r + 30, len(data))):
+    for rr in range(r + 2, len(data)):
         row = data[rr]
-        if len(row) <= c + 2:
+
+        rank = str(row[c] if len(row) > c else "").strip()
+        coach = str(row[c + 1] if len(row) > c + 1 else "").strip()
+        value = str(row[c + 2] if len(row) > c + 2 else "").strip()
+
+        if not rank and not coach and not value:
+            if started:
+                break
             continue
 
-        rank = str(row[c] or "").strip()
-        coach = str(row[c + 1] or "").strip()
-        value = str(row[c + 2] or "").strip()
-
-        # Must have coach + value
-        if not coach or not value:
-            continue
-
-        # Rank must be numeric (this skips header rows like "Rank"/"Coach Name")
         try:
             rank_num = int(float(rank))
         except Exception:
+            if started:
+                break
             continue
+
+        if not coach or not value:
+            if started:
+                break
+            continue
+
+        started = True
 
         if max_rank is not None and rank_num > max_rank:
             continue
@@ -3902,8 +3916,8 @@ def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
             "value": value,
         })
 
-    if top_n is not None:
-        out = out[:top_n]
+        if top_n is not None and len(out) >= top_n:
+            break
 
     return out
 
@@ -4232,118 +4246,11 @@ def generate_coach_stats_manifest(client, drive, season_info):
 
     manifest = []
 
-    all_time_data = load_top_tab(client, TOP_COACHES_ALL_TIME_TAB)
     current_data = load_top_tab(client, TOP_COACHES_CURRENT_TAB)
+    all_time_data = load_top_tab(client, TOP_COACHES_ALL_TIME_TAB)
 
-    all_time_pairs = []
-
-    for cfg in COACH_STAT_CONFIGS:
-        entries = parse_coach_entries(
-            all_time_data,
-            cfg["source_title"],
-            max_rank=3,
-        )
-
-        for entry in entries:
-            all_time_pairs.append((cfg, entry))
-
-    if len(all_time_pairs) <= 10:
-        items = []
-
-        for cfg, entry in all_time_pairs:
-            item = generate_coach_image_item(
-                background=background,
-                frame=frame,
-                drive=drive,
-                cfg=cfg,
-                entry=entry,
-                season_label="All Time",
-                prefix="coach_all_time",
-                client=client,
-            )
-            items.append(item)
-
-        if items:
-            manifest.append(
-                make_coach_manifest_group(
-                    "coach_all_time",
-                    "All-Time Coach Stats",
-                    season_info,
-                    items,
-                )
-            )
-
-    else:
-        main_items = []
-
-        for cfg in COACH_STAT_CONFIGS:
-            if _norm(cfg["source_title"]) == _norm("POINTS PER GAME"):
-                continue
-
-            entries = parse_coach_entries(
-                all_time_data,
-                cfg["source_title"],
-                max_rank=3,
-            )
-
-            for entry in entries:
-                item = generate_coach_image_item(
-                    background=background,
-                    frame=frame,
-                    drive=drive,
-                    cfg=cfg,
-                    entry=entry,
-                    season_label="All Time",
-                    prefix="coach_all_time",
-                    client=client,
-                )
-                main_items.append(item)
-
-        if main_items:
-            manifest.append(
-                make_coach_manifest_group(
-                    "coach_all_time",
-                    "All-Time Coach Stats",
-                    season_info,
-                    main_items,
-                )
-            )
-
-        ppg_cfg = next(
-            cfg for cfg in COACH_STAT_CONFIGS
-            if _norm(cfg["source_title"]) == _norm("POINTS PER GAME")
-        )
-
-        ppg_entries = parse_coach_entries(
-            all_time_data,
-            ppg_cfg["source_title"],
-            top_n=10,
-        )
-
-        ppg_items = []
-
-        for entry in ppg_entries:
-            item = generate_coach_image_item(
-                background=background,
-                frame=frame,
-                drive=drive,
-                cfg=ppg_cfg,
-                entry=entry,
-                season_label="All Time",
-                prefix="coach_all_time_ppg",
-                client=client,
-            )
-            ppg_items.append(item)
-
-        if ppg_items:
-            manifest.append(
-                make_coach_manifest_group(
-                    "coach_all_time_ppg",
-                    "All-Time Coach Points Per Game",
-                    season_info,
-                    ppg_items,
-                )
-            )
+    all_time_season_info = dict(season_info)
+    all_time_season_info["label"] = "All Time"
 
     current_stats_to_post = [
         "MATCHES COACHED",
@@ -4384,6 +4291,116 @@ def generate_coach_stats_manifest(client, drive, season_info):
                     f"Current Season Coaches — {cfg['caption_title']}",
                     season_info,
                     items,
+                )
+            )
+
+    all_time_pairs = []
+
+    for cfg in COACH_STAT_CONFIGS:
+        entries = parse_coach_entries(
+            all_time_data,
+            cfg["source_title"],
+            max_rank=3,
+        )
+
+        for entry in entries:
+            all_time_pairs.append((cfg, entry))
+
+    if len(all_time_pairs) <= 10:
+        items = []
+
+        for cfg, entry in all_time_pairs:
+            item = generate_coach_image_item(
+                background=background,
+                frame=frame,
+                drive=drive,
+                cfg=cfg,
+                entry=entry,
+                season_label="All Time",
+                prefix="coach_all_time",
+                client=client,
+            )
+            items.append(item)
+
+        if items:
+            manifest.append(
+                make_coach_manifest_group(
+                    "coach_all_time",
+                    "All-Time Coach Stats",
+                    all_time_season_info,
+                    items,
+                )
+            )
+
+    else:
+        main_items = []
+
+        for cfg in COACH_STAT_CONFIGS:
+            if _norm(cfg["source_title"]) == _norm("POINTS PER GAME"):
+                continue
+
+            entries = parse_coach_entries(
+                all_time_data,
+                cfg["source_title"],
+                max_rank=3,
+            )
+
+            for entry in entries:
+                item = generate_coach_image_item(
+                    background=background,
+                    frame=frame,
+                    drive=drive,
+                    cfg=cfg,
+                    entry=entry,
+                    season_label="All Time",
+                    prefix="coach_all_time",
+                    client=client,
+                )
+                main_items.append(item)
+
+        if main_items:
+            manifest.append(
+                make_coach_manifest_group(
+                    "coach_all_time",
+                    "All-Time Coach Stats",
+                    all_time_season_info,
+                    main_items,
+                )
+            )
+
+        ppg_cfg = next(
+            cfg for cfg in COACH_STAT_CONFIGS
+            if _norm(cfg["source_title"]) == _norm("POINTS PER GAME")
+        )
+
+        ppg_entries = parse_coach_entries(
+            all_time_data,
+            ppg_cfg["source_title"],
+            top_n=10,
+        )
+
+        ppg_items = []
+
+        for entry in ppg_entries:
+            item = generate_coach_image_item(
+                background=background,
+                frame=frame,
+                drive=drive,
+                cfg=ppg_cfg,
+                entry=entry,
+                season_label="All Time",
+                prefix="coach_all_time_ppg",
+                client=client,
+            )
+            ppg_items.append(item)
+
+        if ppg_items:
+            manifest.append(
+                make_coach_manifest_group(
+                    "coach_all_time_ppg",
+                    "All-Time Coach Points Per Game",
+                    all_time_season_info,
+                    ppg_items,
                 )
             )
 
