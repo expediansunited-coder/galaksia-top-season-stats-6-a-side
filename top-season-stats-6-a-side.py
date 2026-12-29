@@ -3865,15 +3865,17 @@ def paste_coach_photo(canvas, photo):
 
 def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
     r, c = find_stat_block(data, source_title)
-
     if r is None:
         return []
 
     out = []
 
+    # Coach blocks are laid out like:
+    # row r:     [ ... source_title ... ]
+    # row r+1:   headers (Rank | Coach Name | Value)
+    # row r+2+:  data
     for rr in range(r + 2, min(r + 30, len(data))):
         row = data[rr]
-
         if len(row) <= c + 2:
             continue
 
@@ -3881,20 +3883,21 @@ def parse_coach_entries(data, source_title, top_n=None, max_rank=None):
         coach = str(row[c + 1] or "").strip()
         value = str(row[c + 2] or "").strip()
 
+        # Must have coach + value
         if not coach or not value:
             continue
 
-        if max_rank is not None:
-            try:
-                rank_num = int(float(rank))
-            except Exception:
-                continue
+        # Rank must be numeric (this skips header rows like "Rank"/"Coach Name")
+        try:
+            rank_num = int(float(rank))
+        except Exception:
+            continue
 
-            if rank_num > max_rank:
-                continue
+        if max_rank is not None and rank_num > max_rank:
+            continue
 
         out.append({
-            "rank": rank,
+            "rank": str(rank_num),
             "coach": coach,
             "value": value,
         })
